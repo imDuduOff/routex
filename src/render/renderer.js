@@ -9,7 +9,10 @@ const THEMES = {
     primary: '#0061a4',
     primaryContainer: '#d6e3ff',
     surfaceContainer: '#f3edf7',
-    bridge: '#7a5900'
+    bridge: '#7a5900',
+    riverHighlight: '#90caf9',
+    roadDetail: '#b0a8b8',
+    bridgeDetail: '#4a3500'
   },
   dark: {
     background: '#141218',
@@ -19,7 +22,10 @@ const THEMES = {
     primary: '#a8c7fa',
     primaryContainer: '#0a305f',
     surfaceContainer: '#211f26',
-    bridge: '#e7c36a'
+    bridge: '#e7c36a',
+    riverHighlight: '#d6e3ff',
+    roadDetail: '#d0cad6',
+    bridgeDetail: '#8a6d1f'
   }
 };
 
@@ -50,9 +56,12 @@ export class Renderer {
     this.roadColor = this.theme.road;
     this.entityColor = this.theme.entity;
     this.riverColor = this.theme.primary;
+    this.riverHighlight = this.theme.riverHighlight;
+    this.roadDetail = this.theme.roadDetail;
     this.primaryContainer = this.theme.primaryContainer;
     this.surfaceContainer = this.theme.surfaceContainer;
     this.bridgeColor = this.theme.bridge;
+    this.bridgeDetail = this.theme.bridgeDetail;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = this.background;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
@@ -79,6 +88,34 @@ export class Renderer {
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  dashedLine(x1, y1, x2, y2, color, width, dash) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.setLineDash(dash);
+    this.line(x1, y1, x2, y2, color, width);
+    ctx.restore();
+  }
+  waveLine(x1, y1, x2, y2, color, width, phase) {
+    const ctx = this.ctx;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const length = Math.hypot(dx, dy) || 1;
+    const nx = -dy / length;
+    const ny = dx / length;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let step = 0; step <= 8; step++) {
+      const t = step / 8;
+      const offset = Math.sin(t * Math.PI * 2 + phase) * 1.2 * this.px;
+      const x = x1 + dx * t + nx * offset;
+      const y = y1 + dy * t + ny * offset;
+      if (step === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
     ctx.stroke();
   }
   roundedRect(x, y, w, h, r, fill, stroke, lineWidth) {
@@ -149,10 +186,16 @@ export class Renderer {
           ctx.beginPath();
           ctx.arc(cx, cy, 4 * this.px, 0, Math.PI * 2);
           ctx.fill();
+          ctx.strokeStyle = this.riverHighlight;
+          ctx.lineWidth = 1.2 * this.px;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.2 * this.px, 0, Math.PI * 2);
+          ctx.stroke();
         }
         for (const [dx, dy] of [[1, 0], [0, 1]]) {
           if (!grid.isRiver(x + dx, y + dy)) continue;
           this.line(cx, cy, cx + dx * 0.5, cy + dy * 0.5, this.riverColor, width);
+          this.waveLine(cx, cy, cx + dx * 0.5, cy + dy * 0.5, this.riverHighlight, 1.4 * this.px, x * 0.7 + y * 1.3);
         }
       }
     }
@@ -175,12 +218,31 @@ export class Renderer {
             if (!grid.inside(nx, ny)) continue;
             if (grid.structure[grid.idx(nx, ny)] === STRUCT.NONE) continue;
             this.line(x + 0.5, y + 0.5, nx + 0.5, ny + 0.5, color, width);
+            if (code === STRUCT.ROAD) {
+              const dash = level >= 2 ? [5 * this.px, 3 * this.px] : [3 * this.px, 4 * this.px];
+              this.dashedLine(x + 0.5, y + 0.5, nx + 0.5, ny + 0.5, this.roadDetail, 1 * this.px, dash);
+            }
           }
         }
         if (code === STRUCT.BRIDGE) {
           const verticalRiver = grid.isRiver(x, y - 1) || grid.isRiver(x, y + 1);
-          if (verticalRiver) this.line(x + 0.18, y + 0.5, x + 0.82, y + 0.5, this.bridgeColor, 6 * this.px);
-          else this.line(x + 0.5, y + 0.18, x + 0.5, y + 0.82, this.bridgeColor, 6 * this.px);
+          if (verticalRiver) {
+            this.line(x + 0.12, y + 0.5, x + 0.88, y + 0.5, this.bridgeColor, 6 * this.px);
+            this.line(x + 0.12, y + 0.28, x + 0.88, y + 0.28, this.bridgeDetail, 1 * this.px);
+            this.line(x + 0.12, y + 0.72, x + 0.88, y + 0.72, this.bridgeDetail, 1 * this.px);
+            for (let plank = 1; plank <= 3; plank++) {
+              const px = x + 0.12 + plank * 0.19;
+              this.line(px, y + 0.32, px, y + 0.68, this.bridgeDetail, 1 * this.px);
+            }
+          } else {
+            this.line(x + 0.5, y + 0.12, x + 0.5, y + 0.88, this.bridgeColor, 6 * this.px);
+            this.line(x + 0.28, y + 0.12, x + 0.28, y + 0.88, this.bridgeDetail, 1 * this.px);
+            this.line(x + 0.72, y + 0.12, x + 0.72, y + 0.88, this.bridgeDetail, 1 * this.px);
+            for (let plank = 1; plank <= 3; plank++) {
+              const py = y + 0.12 + plank * 0.19;
+              this.line(x + 0.32, py, x + 0.68, py, this.bridgeDetail, 1 * this.px);
+            }
+          }
         }
         if (grid.closed.has(index)) {
           this.line(x + 0.2, y + 0.2, x + 0.8, y + 0.8, '#e53935', 2 * this.px);

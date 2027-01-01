@@ -1,6 +1,6 @@
 import { Grid } from './grid.js';
 import { STRUCT, WORLD_W, WORLD_H, rateForLevel } from '../data/definitions.js';
-import { createScenario } from '../data/scenarios.js';
+import { createScenario, createProceduralScenario } from '../data/scenarios.js';
 
 const BUILDING_STRUCTURES = {
   warehouse: STRUCT.WAREHOUSE,
@@ -21,13 +21,19 @@ export class World {
     this.nextId = 1;
     this.version = 0;
   }
-  static generate() {
+  static fromScenario(scenario) {
     const world = new World();
-    const scenario = createScenario();
     for (const cell of scenario.rivers) world.grid.setRiver(cell.x, cell.y);
     for (const cell of scenario.providers) world.addProvider(cell.x, cell.y);
     for (const cell of scenario.receivers) world.addReceiver(cell.x, cell.y);
+    world.seed = scenario.seed || null;
     return world;
+  }
+  static generate() {
+    return World.fromScenario(createScenario());
+  }
+  static generateProcedural(seed) {
+    return World.fromScenario(createProceduralScenario(seed));
   }
   key(x, y) {
     return y * this.grid.w + x;
@@ -132,6 +138,7 @@ export class World {
   serialize() {
     return {
       grid: this.grid.serialize(),
+      seed: this.seed,
       nextId: this.nextId,
       providers: [...this.providers.values()].map((provider) => ({ ...provider, buffer: [] })),
       receivers: [...this.receivers.values()].map((receiver) => ({ ...receiver, queue: [], cooldown: 0 })),
@@ -141,6 +148,7 @@ export class World {
   }
   restore(data) {
     this.grid = Grid.deserialize(data.grid);
+    this.seed = data.seed || null;
     this.providers = new Map();
     this.receivers = new Map();
     this.compactors = new Map();

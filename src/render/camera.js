@@ -13,7 +13,10 @@ export class Camera {
   pan(dx, dy) {
     this.x -= dx / this.zoom;
     this.y -= dy / this.zoom;
-    this.clamp();
+  }
+  move(dx, dy) {
+    this.x += dx;
+    this.y += dy;
   }
   zoomAt(sx, sy, delta) {
     const before = this.screenToWorld(sx, sy);
@@ -22,22 +25,9 @@ export class Camera {
     const after = this.screenToWorld(sx, sy);
     this.x += before.x - after.x;
     this.y += before.y - after.y;
-    this.clamp();
   }
   centerOn(wx, wy) {
     this.x = wx - this.canvas.clientWidth / this.zoom / 2;
     this.y = wy - this.canvas.clientHeight / this.zoom / 2;
-    this.clamp();
-  }
-  clamp() {
-    const vw = this.canvas.clientWidth / this.zoom;
-    const vh = this.canvas.clientHeight / this.zoom;
-    const margin = 4;
-    const minX = -margin;
-    const minY = -margin;
-    const maxX = Math.max(minX, this.worldW - vw + margin);
-    const maxY = Math.max(minY, this.worldH - vh + margin);
-    this.x = Math.min(Math.max(this.x, minX), maxX);
-    this.y = Math.min(Math.max(this.y, minY), maxY);
   }
 }
