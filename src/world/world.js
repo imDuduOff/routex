@@ -67,7 +67,9 @@ export class World {
       queue: [],
       processed: 0,
       cooldown: 0,
-      processing: false
+      processing: false,
+      pending: null,
+      processingSince: 0
     };
     this.compactors.set(entity.id, entity);
     this.occupancy.set(this.key(x, y), entity);

@@ -84,6 +84,7 @@ export class Network {
     const entity = this.world.entityAt(x, y);
     if (entity) {
       this.world.removeEntity(entity);
+      emit('entityRemoved', { entity });
       this.economy.refund(Math.floor(COSTS[entity.kind] * 0.5));
       emit('notification', { text: `${ENTITY_LABELS[entity.kind]} #${entity.id} supprimé.` });
       return true;
