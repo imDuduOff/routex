@@ -20,6 +20,8 @@ import { Settings } from './ui/settings.js';
 import { icon } from './ui/icons.js';
 import { STRUCT } from './data/definitions.js';
 
+const BUILDABLE_TOOLS = new Set(['provider', 'receiver', 'compactor', 'warehouse', 'sorter', 'factory', 'depot']);
+
 const canvas = document.getElementById('game-canvas');
 const world = World.generate();
 const economy = new Economy(500);
@@ -131,9 +133,7 @@ function applyTool(cell) {
     hud.notify('Cliquez sur un récepteur pour terminer la route.');
     return;
   }
-  if (currentTool === 'provider') network.buildEntity('provider', cell.x, cell.y);
-  else if (currentTool === 'receiver') network.buildEntity('receiver', cell.x, cell.y);
-  else if (currentTool === 'compactor') network.buildEntity('compactor', cell.x, cell.y);
+  if (BUILDABLE_TOOLS.has(currentTool)) network.buildEntity(currentTool, cell.x, cell.y);
   else if (currentTool === 'bulldoze') network.remove(cell.x, cell.y);
 }
 

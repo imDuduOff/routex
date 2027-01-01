@@ -26,7 +26,11 @@ export const ICONS = {
   warehouse: svg('<path d="M3 21V9l9-6 9 6v12z"/><path d="M7 21v-8h10v8M7 13h10"/>'),
   sorter: svg('<path d="M12 3l9 9-9 9-9-9z"/><path d="M8 12h8M12 8v8"/>'),
   factory: svg('<path d="M3 21V10l6 3V10l6 3V7h6v14z"/><path d="M7 17h2m4 0h2m4 0h2"/>'),
-  depot: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>')
+  depot: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>'),
+  pause: svg('<path d="M8 5v14M16 5v14" stroke-width="2.5"/>'),
+  play: svg('<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>'),
+  fast: svg('<path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor" stroke="none"/>'),
+  fastPlus: svg('<path d="M3 5l7 7-7 7zM11 5l7 7-7 7z" fill="currentColor" stroke="none"/><path d="M19 4v4M17 6h4"/>')
 };
 
 export function icon(name) {
