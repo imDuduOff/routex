@@ -1,4 +1,4 @@
-import { OBJECTIVES, MAINTENANCE, STRUCT, upgradeCost, capacityForLevel, RECEIVER_MAX_LEVEL } from '../data/definitions.js';
+import { OBJECTIVES, MAINTENANCE, STRUCT, upgradeCost, rateForLevel, RECEIVER_MAX_LEVEL } from '../data/definitions.js';
 import { emit } from '../core/events.js';
 
 const KIND_LABELS = { provider: 'Fournisseur', receiver: 'Récepteur', compactor: 'Compacteur' };
@@ -87,7 +87,9 @@ export class Inspector {
     } else if (entity.kind === 'receiver') {
       addRows(block, [
         ['Niveau', entity.level],
-        ['Capacité', `${entity.delivered} / ${entity.capacity}`],
+        ['Débit', `${entity.rate} colis/s`],
+        ["File d'attente", entity.queue.length],
+        ['Colis traités', entity.delivered],
         ['Colis reçus', entity.parcels],
         ['Gains', `${Math.floor(entity.earned)} $`]
       ]);
@@ -125,8 +127,8 @@ export class Inspector {
     }
     this.economy.charge(cost);
     entity.level++;
-    entity.capacity = capacityForLevel(entity.level);
-    emit('notification', { text: `Récepteur #${entity.id} amélioré (capacité ${entity.capacity}).` });
+    entity.rate = rateForLevel(entity.level);
+    emit('notification', { text: `Récepteur #${entity.id} amélioré (débit ${entity.rate} colis/s).` });
     this.render();
   }
   renderTile(x, y) {

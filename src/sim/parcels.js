@@ -12,6 +12,7 @@ export class Parcels {
     this.time = 0;
     on('entityRemoved', ({ entity }) => {
       if (entity.kind === 'compactor') this.releaseQueue(entity);
+      else if (entity.kind === 'receiver') this.releaseReceiver(entity);
     });
   }
   spawn(provider, type, destination) {
@@ -72,7 +73,6 @@ export class Parcels {
   }
   async findPathToAny(from, preferredId) {
     const receivers = [...this.world.receivers.values()]
-      .filter((receiver) => receiver.delivered < receiver.capacity)
       .sort((a, b) => this.distance(a, from) - this.distance(b, from));
     const preferredIndex = receivers.findIndex((receiver) => receiver.id === preferredId);
     if (preferredIndex > 0) {
@@ -103,6 +103,14 @@ export class Parcels {
   }
   update(dt) {
     this.time += dt;
+    for (const receiver of this.world.receivers.values()) {
+      receiver.cooldown = Math.max(0, (receiver.cooldown || 0) - dt);
+      if (receiver.cooldown <= 0 && receiver.queue.length > 0) {
+        const parcel = receiver.queue.shift();
+        this.deliver(parcel, receiver);
+        receiver.cooldown = 1 / (receiver.rate || 1);
+      }
+    }
     for (const parcel of [...this.active]) {
       if (parcel.state === 'routing' && this.time - (parcel.routeStarted || 0) > 5) {
         parcel.state = 'waiting';
@@ -158,8 +166,19 @@ export class Parcels {
   }
   arrive(parcel) {
     const destination = this.world.receivers.get(parcel.destination);
-    if (destination && destination.delivered < destination.capacity) this.deliver(parcel, destination);
+    if (destination) this.enqueue(parcel, destination);
     else this.reroute(parcel);
+  }
+  enqueue(parcel, receiver) {
+    parcel.state = 'queuedReceiver';
+    parcel.wait = 0;
+    parcel.x = receiver.x;
+    parcel.y = receiver.y;
+    parcel.path = [{ x: receiver.x, y: receiver.y }];
+    parcel.seg = 0;
+    parcel.t = 0;
+    receiver.queue.push(parcel);
+    this.removeActive(parcel);
   }
   deliver(parcel, receiver) {
     const count = parcel.compacted ? parcel.contents.length : 1;
@@ -206,8 +225,8 @@ export class Parcels {
     parcel.wait = 0;
     const destination = this.world.receivers.get(parcel.destination);
     const current = parcel.path && parcel.path[parcel.seg] ? parcel.path[parcel.seg] : null;
-    if (destination && current && current.x === destination.x && current.y === destination.y && destination.delivered < destination.capacity) {
-      this.deliver(parcel, destination);
+    if (destination && current && current.x === destination.x && current.y === destination.y) {
+      this.enqueue(parcel, destination);
       return;
     }
     this.reroute(parcel);
@@ -273,6 +292,10 @@ export class Parcels {
     for (const parcel of compactor.queue) this.releaseParcel(parcel, compactor.x, compactor.y);
     compactor.queue.length = 0;
     compactor.pending = null;
+  }
+  releaseReceiver(receiver) {
+    for (const parcel of receiver.queue) this.releaseParcel(parcel, receiver.x, receiver.y);
+    receiver.queue.length = 0;
   }
   releaseParcel(parcel, x, y) {
     parcel.state = 'waiting';

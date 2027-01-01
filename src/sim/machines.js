@@ -36,7 +36,7 @@ export class Machines {
   }
   trySpawn(provider) {
     if (provider.buffer.length >= PROVIDER_BUFFER) return;
-    const candidates = [...this.world.receivers.values()].filter((receiver) => receiver.delivered < receiver.capacity);
+    const candidates = [...this.world.receivers.values()];
     if (candidates.length === 0) return;
     const destination = candidates[this.rng.int(candidates.length)];
     let type = 'standard';

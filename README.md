@@ -6,7 +6,7 @@ Jeu de gestion et de construction de réseaux logistiques en 2D, entièrement fr
 
 Les fournisseurs (carrés) génèrent des colis qui doivent rejoindre les récepteurs (triangles). Le joueur trace des routes sur la grille pour relier les points. Les rivières (lignes bleues) bloquent le passage : il faut construire des ponts pour les franchir. Chaque colis se déplace individuellement en temps réel le long des routes.
 
-- Les récepteurs ont une capacité maximale : quand elle est atteinte, ils ne peuvent plus recevoir de colis. Améliorez-les, construisez-en de nouveaux ou compactez les colis.
+- Les récepteurs traitent les colis à un débit maximal en colis par seconde. Les colis excédentaires attendent dans une file d'attente ; améliorez les récepteurs ou construisez-en de nouveaux pour augmenter le débit.
 - Les compacteurs regroupent jusqu'à 3 colis de même destination en un seul colis compacté, plus rentable à la livraison, tout en conservant le détail des colis d'origine pour les statistiques.
 - L'économie repose sur l'argent : coûts de construction, entretien continu des infrastructures, revenus des livraisons (valorisés selon la distance) et récompenses d'objectifs.
 - Des technologies se débloquent avec les livraisons : ponts, rénovation des récepteurs, compactage, colis express, colis fragiles.

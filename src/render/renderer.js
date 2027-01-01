@@ -114,13 +114,18 @@ export class Renderer {
       ctx.fillRect(provider.x + 0.2, provider.y + 0.2, 0.6, 0.6);
     }
     for (const receiver of world.receivers.values()) {
-      ctx.fillStyle = receiver.delivered >= receiver.capacity ? '#94a3b8' : '#0e7490';
+      ctx.fillStyle = '#0e7490';
       ctx.beginPath();
       ctx.moveTo(receiver.x + 0.5, receiver.y + 0.15);
       ctx.lineTo(receiver.x + 0.85, receiver.y + 0.8);
       ctx.lineTo(receiver.x + 0.15, receiver.y + 0.8);
       ctx.closePath();
       ctx.fill();
+      receiver.queue.slice(0, 6).forEach((parcel, index) => {
+        const type = PARCEL_TYPES[parcel.type];
+        ctx.fillStyle = parcel.compacted ? '#475569' : type ? type.color : '#475569';
+        ctx.fillRect(receiver.x + 0.2 + index * 0.1, receiver.y - 0.15, 0.08, 0.08);
+      });
     }
     for (const compactor of world.compactors.values()) {
       ctx.strokeStyle = '#6d28d9';

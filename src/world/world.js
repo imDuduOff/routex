@@ -1,5 +1,5 @@
 import { Grid } from './grid.js';
-import { STRUCT, WORLD_W, WORLD_H, RECEIVER_BASE_CAPACITY } from '../data/definitions.js';
+import { STRUCT, WORLD_W, WORLD_H, rateForLevel } from '../data/definitions.js';
 import { createScenario } from '../data/scenarios.js';
 
 export class World {
@@ -47,7 +47,9 @@ export class World {
       x,
       y,
       level: 1,
-      capacity: RECEIVER_BASE_CAPACITY,
+      rate: rateForLevel(1),
+      cooldown: 0,
+      queue: [],
       delivered: 0,
       parcels: 0,
       earned: 0
@@ -97,8 +99,8 @@ export class World {
       grid: this.grid.serialize(),
       nextId: this.nextId,
       providers: [...this.providers.values()].map((provider) => ({ ...provider, buffer: [] })),
-      receivers: [...this.receivers.values()].map((receiver) => ({ ...receiver })),
-      compactors: [...this.compactors.values()].map((compactor) => ({ ...compactor, queue: [], processing: false }))
+      receivers: [...this.receivers.values()].map((receiver) => ({ ...receiver, queue: [], cooldown: 0 })),
+      compactors: [...this.compactors.values()].map((compactor) => ({ ...compactor, queue: [], processing: false, pending: null }))
     };
   }
   restore(data) {
@@ -114,12 +116,21 @@ export class World {
       this.occupancy.set(this.key(provider.x, provider.y), provider);
     }
     for (const receiver of data.receivers) {
+      receiver.level = receiver.level || 1;
+      receiver.rate = receiver.rate || rateForLevel(receiver.level);
+      receiver.cooldown = 0;
+      receiver.queue = [];
+      receiver.delivered = receiver.delivered || 0;
+      receiver.parcels = receiver.parcels || 0;
+      receiver.earned = receiver.earned || 0;
       this.receivers.set(receiver.id, receiver);
       this.occupancy.set(this.key(receiver.x, receiver.y), receiver);
     }
     for (const compactor of data.compactors) {
       compactor.queue = [];
       compactor.processing = false;
+      compactor.pending = null;
+      compactor.processingSince = 0;
       this.compactors.set(compactor.id, compactor);
       this.occupancy.set(this.key(compactor.x, compactor.y), compactor);
     }
