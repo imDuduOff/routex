@@ -23,6 +23,7 @@ export class Renderer {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#ffffcc';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.showGrid) this.drawDecorGrid(camera);
     const z = camera.zoom * this.dpr;
     ctx.setTransform(z, 0, 0, z, -camera.x * z, -camera.y * z);
     const view = {
@@ -31,7 +32,6 @@ export class Renderer {
       x2: camera.x + this.width / camera.zoom,
       y2: camera.y + this.height / camera.zoom
     };
-    if (this.showGrid) this.drawGrid(world, view);
     this.drawRivers(world, view);
     this.drawStructures(world, view, ui);
     this.drawParcels(parcels);
@@ -56,18 +56,21 @@ export class Renderer {
       y2: Math.min(world.grid.h - 1, Math.ceil(view.y2))
     };
   }
-  drawGrid(world, view) {
+  drawDecorGrid(camera) {
     const ctx = this.ctx;
-    ctx.strokeStyle = '#d8d8c8';
-    ctx.lineWidth = this.px;
+    const spacing = 64 * this.dpr;
+    const offsetX = ((-camera.x * camera.zoom * this.dpr) % spacing + spacing) % spacing;
+    const offsetY = ((-camera.y * camera.zoom * this.dpr) % spacing + spacing) % spacing;
+    ctx.strokeStyle = '#e0e0d0';
+    ctx.lineWidth = this.dpr;
     ctx.beginPath();
-    for (let x = Math.max(0, Math.floor(view.x1)); x <= Math.min(world.grid.w, Math.ceil(view.x2)); x++) {
-      ctx.moveTo(x, Math.max(0, view.y1));
-      ctx.lineTo(x, Math.min(world.grid.h, view.y2));
+    for (let x = offsetX; x < this.canvas.width; x += spacing) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, this.canvas.height);
     }
-    for (let y = Math.max(0, Math.floor(view.y1)); y <= Math.min(world.grid.h, Math.ceil(view.y2)); y++) {
-      ctx.moveTo(Math.max(0, view.x1), y);
-      ctx.lineTo(Math.min(world.grid.w, view.x2), y);
+    for (let y = offsetY; y < this.canvas.height; y += spacing) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(this.canvas.width, y);
     }
     ctx.stroke();
   }
