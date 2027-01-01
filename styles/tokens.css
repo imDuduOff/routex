@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --md-primary: #0061a4;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d6e3ff;
+  --md-on-primary-container: #001d33;
+  --md-secondary: #535f70;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #dbe4f0;
+  --md-on-secondary-container: #151f2c;
+  --md-tertiary: #6b5778;
+  --md-tertiary-container: #f0d9fa;
+  --md-on-tertiary-container: #21132e;
+  --md-surface: #fffbfe;
+  --md-surface-container-low: #f7f2fa;
+  --md-surface-container: #f3edf7;
+  --md-surface-container-high: #e8e0e9;
+  --md-on-surface: #1c1b1f;
+  --md-on-surface-variant: #49454f;
+  --md-outline: #79747e;
+  --md-outline-variant: #cac4d0;
+  --md-error: #b3261e;
+  --md-on-error: #ffffff;
+  --md-error-container: #f9dedc;
+  --md-shadow: rgba(0, 0, 0, 0.18);
+  --md-font: "Roboto", "Segoe UI", system-ui, sans-serif;
+  --md-shape-xs: 4px;
+  --md-shape-sm: 8px;
+  --md-shape-md: 12px;
+  --md-shape-lg: 16px;
+  --md-shape-xl: 28px;
+  --md-shape-full: 999px;
+  --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --md-ease-expressive: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --md-duration-short: 150ms;
+  --md-duration-medium: 300ms;
+  --md-duration-long: 500ms;
+}
+
+body.dark {
+  color-scheme: dark;
+  --md-primary: #a8c7fa;
+  --md-on-primary: #0a305f;
+  --md-primary-container: #0a305f;
+  --md-on-primary-container: #d6e3ff;
+  --md-secondary: #bcc7dc;
+  --md-on-secondary: #283548;
+  --md-secondary-container: #3f4856;
+  --md-on-secondary-container: #dbe4f0;
+  --md-tertiary: #d0bcff;
+  --md-tertiary-container: #4a355c;
+  --md-on-tertiary-container: #f0d9fa;
+  --md-surface: #141218;
+  --md-surface-container-low: #1d1b20;
+  --md-surface-container: #211f26;
+  --md-surface-container-high: #302e35;
+  --md-on-surface: #e6e0e9;
+  --md-on-surface-variant: #cac4d0;
+  --md-outline: #938f99;
+  --md-outline-variant: #49454f;
+  --md-error: #f2b8b5;
+  --md-on-error: #601410;
+  --md-error-container: #8c1d18;
+  --md-shadow: rgba(0, 0, 0, 0.45);
+}

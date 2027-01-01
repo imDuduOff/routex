@@ -1,169 +1,47 @@
-:root {
-  --md-primary: #0061a4;
-  --md-on-primary: #ffffff;
-  --md-primary-container: #d6e3ff;
-  --md-on-primary-container: #001d33;
-  --md-secondary: #535f70;
-  --md-surface: #fffbfe;
-  --md-surface-container: #f3edf7;
-  --md-surface-container-high: #e8e0e9;
-  --md-on-surface: #1c1b1f;
-  --md-outline: #79747e;
-  --md-outline-variant: #cac4d0;
-  --md-error: #b3261e;
+@keyframes md-expressive-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-body.dark {
-  --md-primary: #a8c7fa;
-  --md-on-primary: #0a305f;
-  --md-primary-container: #0a305f;
-  --md-on-primary-container: #d6e3ff;
-  --md-secondary: #bcc7dc;
-  --md-surface: #141218;
-  --md-surface-container: #211f26;
-  --md-surface-container-high: #302e35;
-  --md-on-surface: #e6e0e9;
-  --md-outline: #938f99;
-  --md-outline-variant: #49454f;
-  --md-error: #f2b8b5;
+@keyframes md-expressive-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
-body {
-  background: var(--md-surface);
-  color: var(--md-on-surface);
-}
-
-#app,
-#viewport {
-  background: var(--md-surface);
-}
-
-#topbar,
-#toolbar,
-#inspector,
-.settings-card {
-  background: var(--md-surface-container);
-  color: var(--md-on-surface);
-  border-color: var(--md-outline-variant);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-}
-
-#topbar {
-  border-radius: 28px;
-}
-
-#toolbar {
-  border-radius: 24px;
-}
-
-#inspector,
-.settings-card {
-  border-radius: 24px;
-}
-
-button {
-  background: var(--md-surface-container);
-  color: var(--md-on-surface);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: 20px;
-}
-
-button:hover {
-  background: var(--md-surface-container-high);
-}
-
-.tool-button.active,
-#speed-controls button.active {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  border-color: var(--md-primary);
+#toolbar:not(.hidden),
+#inspector:not(.hidden),
+.settings-card,
+.notification {
+  animation: md-expressive-enter var(--md-duration-medium) var(--md-ease-expressive) both;
 }
 
 .quick-button {
-  background: var(--md-primary);
-  color: var(--md-on-primary);
-  border-color: var(--md-primary);
-  box-shadow: 0 4px 12px rgba(0, 97, 164, 0.25);
+  animation: md-expressive-pop var(--md-duration-medium) var(--md-ease-expressive) both;
 }
 
-.quick-button:hover,
-.quick-button.active {
-  background: var(--md-primary);
-  filter: brightness(1.08);
+button:active,
+.quick-button:active {
+  transform: scale(0.94);
 }
 
-.stat .label,
-.hint,
-.tech-button .tech-cost,
-.tool-button .cost {
-  color: var(--md-outline);
-}
-
-#quest-note {
-  background: #fff59d;
-  color: #333333;
-  border-radius: 18px;
-}
-
-.notification {
-  background: var(--md-surface-container);
-  color: var(--md-error);
-  border-color: var(--md-error);
-  border-radius: 18px;
-}
-
-#speed-controls button {
-  border-radius: 18px;
-}
-
-body,
-#topbar,
-#toolbar,
-#inspector,
-.settings-card,
-button {
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-body.dark #app,
-body.dark #viewport {
-  background: var(--md-surface);
-}
-
-body.dark #topbar,
-body.dark #toolbar,
-body.dark #inspector,
-body.dark .settings-card {
-  background: var(--md-surface-container);
-  color: var(--md-on-surface);
-  border-color: var(--md-outline);
-}
-
-body.dark button:not(.quick-button) {
-  background: var(--md-surface-container-high);
-  color: var(--md-on-surface);
-  border-color: var(--md-outline);
-}
-
-body.dark button:not(.quick-button):hover {
-  background: var(--md-surface-container);
-}
-
-body.dark .tool-button.active,
-body.dark #speed-controls button.active {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  border-color: var(--md-primary);
-}
-
-body.dark .quick-button {
-  background: var(--md-primary);
-  color: var(--md-on-primary);
-  border-color: var(--md-primary);
-}
-
-body.dark .notification {
-  background: var(--md-surface-container-high);
-  color: var(--md-error);
-  border-color: var(--md-error);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
