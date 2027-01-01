@@ -1,4 +1,4 @@
-import { PARCEL_TYPES, PARCEL_SPEED, ROAD_LEVEL2_SPEED } from '../data/definitions.js';
+import { PARCEL_TYPES, PARCEL_SPEED, ROAD_LEVEL2_SPEED, warehouseCapacity, factoryCooldown } from '../data/definitions.js';
 import { emit, on } from '../core/events.js';
 
 export class Parcels {
@@ -11,7 +11,7 @@ export class Parcels {
     this.nextId = 1;
     this.time = 0;
     on('entityRemoved', ({ entity }) => {
-      if (entity.kind === 'compactor') this.releaseQueue(entity);
+      if (entity.kind === 'compactor' || entity.kind === 'warehouse') this.releaseQueue(entity);
       else if (entity.kind === 'receiver') this.releaseReceiver(entity);
     });
   }
@@ -165,7 +165,69 @@ export class Parcels {
       parcel.wait = 0;
       compactor.queue.push(parcel);
       this.removeActive(parcel);
+      return;
     }
+    const building = this.world.buildingAt(cell.x, cell.y);
+    if (!building) return;
+    if (building.kind === 'warehouse') {
+      this.storeParcel(parcel, building);
+      return;
+    }
+    if (building.kind === 'sorter') {
+      this.sortParcel(parcel, building);
+      return;
+    }
+    if (building.kind === 'factory') this.processFactory(parcel, building);
+  }
+  storeParcel(parcel, warehouse) {
+    if (warehouse.queue.length >= warehouseCapacity(warehouse.level || 1)) return;
+    parcel.state = 'stored';
+    warehouse.queue.push(parcel);
+    this.removeActive(parcel);
+  }
+  sortParcel(parcel, sorter) {
+    const receivers = [...this.world.receivers.values()];
+    if (receivers.length === 0) return;
+    let destination;
+    if (parcel.type === 'express') destination = receivers.sort((a, b) => b.rate - a.rate)[0];
+    else if (parcel.type === 'fragile') destination = receivers.sort((a, b) => a.queue.length - b.queue.length)[0];
+    else destination = receivers.sort((a, b) => this.distance(a, parcel) - this.distance(b, parcel))[0];
+    parcel.destination = destination.id;
+    sorter.processed++;
+    this.reroute(parcel);
+  }
+  processFactory(parcel, factory) {
+    if (parcel.compacted || parcel.type !== 'standard' || factory.cooldown > 0) return;
+    parcel.type = 'premium';
+    parcel.baseValue = PARCEL_TYPES.premium.value;
+    parcel.value = Math.round(parcel.value * 2);
+    parcel.priced = true;
+    factory.cooldown = factoryCooldown(factory.level || 1);
+    factory.processed++;
+    emit('sound', { name: 'upgrade' });
+  }
+  async releaseWarehouse(warehouse) {
+    const parcel = warehouse.queue[0];
+    if (!parcel) {
+      warehouse.cooldown = 1;
+      return;
+    }
+    const destination = this.world.receivers.get(parcel.destination);
+    if (!destination) {
+      warehouse.queue.shift();
+      warehouse.cooldown = 1;
+      return;
+    }
+    const path = await this.pathfinder.find(this.world.grid, { x: warehouse.x, y: warehouse.y }, { x: destination.x, y: destination.y });
+    if (this.world.buildings.get(warehouse.id) !== warehouse) return;
+    if (!path) {
+      warehouse.cooldown = 2;
+      return;
+    }
+    warehouse.queue.shift();
+    warehouse.processed++;
+    this.startMoving(parcel, path, warehouse.x, warehouse.y);
+    warehouse.cooldown = 1;
   }
   arrive(parcel) {
     const destination = this.world.receivers.get(parcel.destination);

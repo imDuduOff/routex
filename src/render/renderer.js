@@ -54,6 +54,29 @@ export class Renderer {
     ctx.lineTo(x2, y2);
     ctx.stroke();
   }
+  roundedRect(x, y, w, h, r, fill, stroke, lineWidth) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
   viewBounds(world, view) {
     return {
       x1: Math.max(0, Math.floor(view.x1)),
@@ -143,11 +166,16 @@ export class Renderer {
       const selected = ui.selection && ui.selection.type === 'entity' && ui.selection.entity.id === provider.id;
       const cx = provider.x + 0.5;
       const cy = provider.y + 0.5;
-      ctx.fillStyle = this.background;
-      ctx.fillRect(cx - providerSize / 2, cy - providerSize / 2, providerSize, providerSize);
-      ctx.strokeStyle = selected ? this.riverColor : this.entityColor;
-      ctx.lineWidth = 2 * this.px;
-      ctx.strokeRect(cx - providerSize / 2, cy - providerSize / 2, providerSize, providerSize);
+      this.roundedRect(
+        cx - providerSize / 2,
+        cy - providerSize / 2,
+        providerSize,
+        providerSize,
+        6 * this.px,
+        this.background,
+        selected ? this.riverColor : this.entityColor,
+        2 * this.px
+      );
     }
     const receiverSize = 22 * this.px;
     for (const receiver of world.receivers.values()) {
@@ -182,13 +210,59 @@ export class Renderer {
     for (const compactor of world.compactors.values()) {
       const cx = compactor.x + 0.5;
       const cy = compactor.y + 0.5;
-      ctx.strokeStyle = this.dark ? '#aaaaaa' : '#555555';
-      ctx.lineWidth = 2 * this.px;
-      ctx.strokeRect(cx - compactorSize / 2, cy - compactorSize / 2, compactorSize, compactorSize);
+      this.roundedRect(
+        cx - compactorSize / 2,
+        cy - compactorSize / 2,
+        compactorSize,
+        compactorSize,
+        5 * this.px,
+        this.background,
+        this.dark ? '#aaaaaa' : '#555555',
+        2 * this.px
+      );
       if (compactor.queue.length > 0) {
         ctx.fillStyle = this.dark ? '#aaaaaa' : '#555555';
         const dot = 6 * this.px;
         ctx.fillRect(cx - dot / 2, cy - dot / 2, dot, dot);
+      }
+    }
+    for (const building of world.buildings.values()) {
+      const cx = building.x + 0.5;
+      const cy = building.y + 0.5;
+      const size = 24 * this.px;
+      const color = this.dark ? '#b0bec5' : '#555555';
+      if (building.kind === 'warehouse') {
+        this.roundedRect(cx - size / 2, cy - size / 2, size, size, 5 * this.px, this.background, color, 2 * this.px);
+        this.line(cx - size * 0.3, cy - size * 0.1, cx + size * 0.3, cy - size * 0.1, color, 2 * this.px);
+      } else if (building.kind === 'sorter') {
+        ctx.strokeStyle = this.riverColor;
+        ctx.lineWidth = 2 * this.px;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - size / 2);
+        ctx.lineTo(cx + size / 2, cy);
+        ctx.lineTo(cx, cy + size / 2);
+        ctx.lineTo(cx - size / 2, cy);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (building.kind === 'factory') {
+        this.roundedRect(cx - size / 2, cy - size / 2, size, size, 5 * this.px, this.background, color, 2 * this.px);
+        this.line(cx + size * 0.2, cy - size / 2, cx + size * 0.2, cy - size * 0.8, color, 3 * this.px);
+      } else if (building.kind === 'depot') {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2 * this.px;
+        ctx.beginPath();
+        ctx.arc(cx, cy, size * 0.45, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3 * this.px, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if ((building.level || 1) > 1) {
+        ctx.fillStyle = this.riverColor;
+        ctx.beginPath();
+        ctx.arc(cx + size * 0.35, cy - size * 0.35, 3 * this.px, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }

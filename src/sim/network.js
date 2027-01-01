@@ -1,8 +1,26 @@
-import { STRUCT, COSTS, MAINTENANCE, ROAD_UPGRADE_COST, BRIDGE_UPGRADE_COST, ROAD_LEVEL2_SPEED } from '../data/definitions.js';
+import {
+  STRUCT,
+  COSTS,
+  MAINTENANCE,
+  ROAD_UPGRADE_COST,
+  BRIDGE_UPGRADE_COST,
+  ROAD_LEVEL2_SPEED,
+  BUILDING_MAX_LEVEL,
+  buildingUpgradeCost,
+  depotDiscount
+} from '../data/definitions.js';
 import { emit } from '../core/events.js';
 import { findPathJS } from './pathfinding.js';
 
-const ENTITY_LABELS = { provider: 'Fournisseur', receiver: 'Récepteur', compactor: 'Compacteur' };
+const ENTITY_LABELS = {
+  provider: 'Fournisseur',
+  receiver: 'Récepteur',
+  compactor: 'Compacteur',
+  warehouse: 'Entrepôt',
+  sorter: 'Trieur',
+  factory: 'Usine',
+  depot: 'Dépôt'
+};
 
 export class Network {
   constructor(world, economy, progress) {
@@ -55,8 +73,10 @@ export class Network {
       emit('notification', { text: 'Impossible de construire sur une rivière.' });
       return false;
     }
-    if (kind === 'compactor' && !this.progress.isResearched('compaction')) {
-      emit('notification', { text: 'Technologie « Compactage » requise.' });
+    const requirements = { compactor: 'compaction', sorter: 'compaction', factory: 'compaction', depot: 'upgrades' };
+    const required = requirements[kind];
+    if (required && !this.progress.isResearched(required)) {
+      emit('notification', { text: `Technologie requise : ${required}.` });
       return false;
     }
     const cost = COSTS[kind];
@@ -67,7 +87,8 @@ export class Network {
     this.economy.charge(cost);
     if (kind === 'provider') this.world.addProvider(x, y);
     else if (kind === 'receiver') this.world.addReceiver(x, y);
-    else this.world.addCompactor(x, y);
+    else if (kind === 'compactor') this.world.addCompactor(x, y);
+    else this.world.addBuilding(kind, x, y);
     emit('notification', { text: `${ENTITY_LABELS[kind]} construit en (${x}, ${y}).` });
     emit('sound', { name: 'build' });
     return true;
@@ -133,6 +154,24 @@ export class Network {
     emit('sound', { name: 'build' });
     return plan;
   }
+  upgradeBuilding(x, y) {
+    const entity = this.world.buildingAt(x, y);
+    if (!entity) return false;
+    const level = entity.level || 1;
+    if (level >= BUILDING_MAX_LEVEL) return false;
+    const cost = buildingUpgradeCost(entity.kind, level);
+    if (!this.economy.canAfford(cost)) {
+      emit('notification', { text: 'Fonds insuffisants.' });
+      emit('sound', { name: 'error' });
+      return false;
+    }
+    this.economy.charge(cost);
+    entity.level = level + 1;
+    this.world.version++;
+    emit('notification', { text: `${ENTITY_LABELS[entity.kind]} #${entity.id} amélioré au niveau ${entity.level}.` });
+    emit('sound', { name: 'upgrade' });
+    return true;
+  }
   upgradeRoad(x, y) {
     const grid = this.world.grid;
     const code = grid.structureAt(x, y);
@@ -179,7 +218,18 @@ export class Network {
   }
   stats() {
     if (this.cachedVersion === this.world.version && this.cachedStats) return this.cachedStats;
-    const stats = { road: 0, bridge: 0, provider: 0, receiver: 0, compactor: 0, maintenance: 0 };
+    const stats = {
+      road: 0,
+      bridge: 0,
+      provider: 0,
+      receiver: 0,
+      compactor: 0,
+      warehouse: 0,
+      sorter: 0,
+      factory: 0,
+      depot: 0,
+      maintenance: 0
+    };
     const structure = this.world.grid.structure;
     for (let i = 0; i < structure.length; i++) {
       const code = structure[i];
@@ -198,8 +248,25 @@ export class Network {
       } else if (code === STRUCT.COMPACTOR) {
         stats.compactor++;
         stats.maintenance += MAINTENANCE.compactor;
+      } else if (code === STRUCT.WAREHOUSE) {
+        stats.warehouse++;
+        stats.maintenance += MAINTENANCE.warehouse;
+      } else if (code === STRUCT.SORTER) {
+        stats.sorter++;
+        stats.maintenance += MAINTENANCE.sorter;
+      } else if (code === STRUCT.FACTORY) {
+        stats.factory++;
+        stats.maintenance += MAINTENANCE.factory;
+      } else if (code === STRUCT.DEPOT) {
+        stats.depot++;
+        stats.maintenance += MAINTENANCE.depot;
       }
     }
+    let discount = 0;
+    for (const building of this.world.buildings.values()) {
+      if (building.kind === 'depot') discount = Math.max(discount, depotDiscount(building.level || 1));
+    }
+    stats.maintenance *= 1 - discount;
     this.cachedVersion = this.world.version;
     this.cachedStats = stats;
     return stats;

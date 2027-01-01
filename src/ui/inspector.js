@@ -10,11 +10,24 @@ import {
   providerUpgradeCost,
   ROAD_UPGRADE_COST,
   BRIDGE_UPGRADE_COST,
-  ROAD_LEVEL2_SPEED
+  ROAD_LEVEL2_SPEED,
+  BUILDING_MAX_LEVEL,
+  warehouseCapacity,
+  factoryCooldown,
+  buildingUpgradeCost,
+  depotDiscount
 } from '../data/definitions.js';
 import { emit } from '../core/events.js';
 
-const KIND_LABELS = { provider: 'Fournisseur', receiver: 'Récepteur', compactor: 'Compacteur' };
+const KIND_LABELS = {
+  provider: 'Fournisseur',
+  receiver: 'Récepteur',
+  compactor: 'Compacteur',
+  warehouse: 'Entrepôt',
+  sorter: 'Trieur',
+  factory: 'Usine',
+  depot: 'Dépôt'
+};
 
 function section(title) {
   const element = document.createElement('section');
@@ -117,8 +130,32 @@ export class Inspector {
         ["File d'attente", entity.queue.length],
         ['Colis compactés', entity.processed]
       ]);
+    } else {
+      this.renderBuilding(entity, block);
     }
     this.root.appendChild(block);
+  }
+  renderBuilding(entity, block) {
+    const level = entity.level || 1;
+    const rows = [
+      ['Niveau', level],
+      ['Traités', entity.processed]
+    ];
+    if (entity.kind === 'warehouse') rows.push(['Stock', `${entity.queue.length} / ${warehouseCapacity(level)}`]);
+    if (entity.kind === 'factory') rows.push(['Cadence', `${factoryCooldown(level)} s`]);
+    if (entity.kind === 'depot') rows.push(['Économie', `-${Math.round(depotDiscount(level) * 100)} % entretien`]);
+    addRows(block, rows);
+    const maxed = level >= BUILDING_MAX_LEVEL;
+    const btn = document.createElement('button');
+    btn.className = 'action-button';
+    btn.textContent = maxed ? 'Niveau maximal' : `Améliorer → niveau ${level + 1} (${buildingUpgradeCost(entity.kind, level)} $)`;
+    btn.disabled = maxed;
+    btn.addEventListener('click', () => this.upgradeBuilding(entity));
+    block.appendChild(btn);
+  }
+  upgradeBuilding(entity) {
+    this.network.upgradeBuilding(entity.x, entity.y);
+    this.render();
   }
   upgradeProvider(entity) {
     if (!this.progress.isResearched('upgrades')) {

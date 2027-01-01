@@ -14,6 +14,7 @@ export class Machines {
     this.time += dt;
     this.updateProviders(dt);
     this.updateCompactors(dt);
+    this.updateBuildings(dt);
   }
   updateProviders(dt) {
     const scale = this.randomEvents ? this.randomEvents.spawnScale() : 1;
@@ -51,6 +52,17 @@ export class Machines {
     }
     this.parcels.spawn(provider, type, destination);
     provider.produced++;
+  }
+  updateBuildings(dt) {
+    for (const building of this.world.buildings.values()) {
+      building.cooldown = Math.max(0, (building.cooldown || 0) - dt);
+      if (building.kind !== 'warehouse') continue;
+      if (building.processing || building.cooldown > 0 || building.queue.length === 0) continue;
+      building.processing = true;
+      this.parcels.releaseWarehouse(building).finally(() => {
+        building.processing = false;
+      });
+    }
   }
   updateCompactors(dt) {
     for (const compactor of this.world.compactors.values()) {

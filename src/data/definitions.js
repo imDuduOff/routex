@@ -7,7 +7,11 @@ export const STRUCT = {
   BRIDGE: 2,
   PROVIDER: 3,
   RECEIVER: 4,
-  COMPACTOR: 5
+  COMPACTOR: 5,
+  WAREHOUSE: 6,
+  SORTER: 7,
+  FACTORY: 8,
+  DEPOT: 9
 };
 
 export const COSTS = {
@@ -15,7 +19,11 @@ export const COSTS = {
   bridge: 15,
   provider: 120,
   receiver: 150,
-  compactor: 200
+  compactor: 200,
+  warehouse: 180,
+  sorter: 220,
+  factory: 300,
+  depot: 250
 };
 
 export const MAINTENANCE = {
@@ -23,13 +31,18 @@ export const MAINTENANCE = {
   bridge: 0.05,
   provider: 0.05,
   receiver: 0.05,
-  compactor: 0.2
+  compactor: 0.2,
+  warehouse: 0.1,
+  sorter: 0.15,
+  factory: 0.25,
+  depot: 0.1
 };
 
 export const PARCEL_TYPES = {
   standard: { value: 10, speed: 1, color: '#334155' },
   express: { value: 20, speed: 1.6, color: '#b45309' },
-  fragile: { value: 15, speed: 0.75, color: '#0e7490' }
+  fragile: { value: 15, speed: 0.75, color: '#0e7490' },
+  premium: { value: 30, speed: 1.2, color: '#7c3aed' }
 };
 
 export const PROVIDER_INTERVAL = 6;
@@ -41,6 +54,7 @@ export const BRIDGE_UPGRADE_COST = 40;
 export const RECEIVER_BASE_RATE = 1;
 export const RECEIVER_RATE_PER_LEVEL = 1;
 export const RECEIVER_MAX_LEVEL = 5;
+export const BUILDING_MAX_LEVEL = 5;
 export const COMPACTOR = { capacity: 3, cooldown: 2, waitLimit: 5 };
 export const PARCEL_SPEED = 2.2;
 
@@ -64,10 +78,26 @@ export function providerUpgradeCost(level) {
   return 100 + level * 50;
 }
 
+export function warehouseCapacity(level) {
+  return 8 + (level - 1) * 4;
+}
+
+export function factoryCooldown(level) {
+  return Math.max(0.5, 2 - (level - 1) * 0.3);
+}
+
+export function buildingUpgradeCost(kind, level) {
+  return Math.round((COSTS[kind] || 100) * 0.5 + level * 40);
+}
+
+export function depotDiscount(level) {
+  return Math.min(0.5, level * 0.1);
+}
+
 export const TECHS = [
   { id: 'bridges', name: 'Ponts', cost: 100, requires: { deliveries: 0 }, description: 'Construire des ponts sur les rivières.' },
-  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer les fournisseurs, récepteurs et routes.' },
-  { id: 'compaction', name: 'Compactage', cost: 180, requires: { deliveries: 10 }, description: 'Regrouper les colis dans des machines de compactage.' },
+  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer les bâtiments, fournisseurs, récepteurs et routes.' },
+  { id: 'compaction', name: 'Compactage', cost: 180, requires: { deliveries: 10 }, description: 'Compactage, tri et transformation des colis.' },
   { id: 'express', name: 'Colis express', cost: 150, requires: { deliveries: 20 }, description: 'Les fournisseurs émettent des colis express rapides et chers.' },
   { id: 'fragile', name: 'Colis fragiles', cost: 150, requires: { deliveries: 35 }, description: 'Des colis fragiles lents mais à forte valeur.' }
 ];
@@ -87,5 +117,9 @@ export const TOOLS = [
   { id: 'provider', name: 'Fournisseur', cost: COSTS.provider, tech: null },
   { id: 'receiver', name: 'Récepteur', cost: COSTS.receiver, tech: null },
   { id: 'compactor', name: 'Compacteur', cost: COSTS.compactor, tech: 'compaction' },
+  { id: 'warehouse', name: 'Entrepôt', cost: COSTS.warehouse, tech: null },
+  { id: 'sorter', name: 'Trieur', cost: COSTS.sorter, tech: 'compaction' },
+  { id: 'factory', name: 'Usine', cost: COSTS.factory, tech: 'compaction' },
+  { id: 'depot', name: 'Dépôt', cost: COSTS.depot, tech: 'upgrades' },
   { id: 'bulldoze', name: 'Destruction', cost: 0, tech: null }
 ];

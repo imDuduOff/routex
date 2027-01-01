@@ -22,7 +22,11 @@ export const ICONS = {
   quest: svg('<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2"/>'),
   sound: svg('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9c2 2 2 4 0 6M18 6c4 4 4 8 0 12"/>'),
-  dark: svg('<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>')
+  dark: svg('<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>'),
+  warehouse: svg('<path d="M3 21V9l9-6 9 6v12z"/><path d="M7 21v-8h10v8M7 13h10"/>'),
+  sorter: svg('<path d="M12 3l9 9-9 9-9-9z"/><path d="M8 12h8M12 8v8"/>'),
+  factory: svg('<path d="M3 21V10l6 3V10l6 3V7h6v14z"/><path d="M7 17h2m4 0h2m4 0h2"/>'),
+  depot: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>')
 };
 
 export function icon(name) {

@@ -8,6 +8,7 @@ Les fournisseurs (carrés) génèrent des colis qui doivent rejoindre les récep
 
 - Les récepteurs traitent les colis à un débit maximal en colis par seconde. Les colis excédentaires attendent dans une file d'attente ; améliorez les récepteurs ou construisez-en de nouveaux pour augmenter le débit.
 - Les compacteurs regroupent jusqu'à 3 colis de même destination en un seul colis compacté, plus rentable à la livraison, tout en conservant le détail des colis d'origine pour les statistiques.
+- Nouveaux bâtiments : entrepôt avec stockage et libération, trieur qui oriente les colis selon leur type, usine qui transforme les colis standard en colis premium, dépôt qui réduit l'entretien du réseau.
 - L'économie repose sur l'argent : coûts de construction, entretien continu des infrastructures, revenus des livraisons (valorisés selon la distance) et récompenses d'objectifs.
 - Des technologies se débloquent avec les livraisons : ponts, rénovation des récepteurs, compactage, colis express, colis fragiles.
 - Des événements aléatoires influencent le réseau : pics de production, travaux coupant une route temporairement, colis prioritaires.
