@@ -2,38 +2,73 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ROUTEX</title>
+  <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/hud.css">
   <link rel="stylesheet" href="styles/panels.css">
+  <link rel="stylesheet" href="styles/material.css">
 </head>
 <body>
   <div id="app">
     <header id="topbar">
-      <div class="brand">ROUTEX</div>
-      <div class="stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
-      <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
-      <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
-      <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
-      <div class="spacer"></div>
-      <div id="speed-controls">
-        <button data-speed="0" title="Pause">II</button>
-        <button data-speed="1" class="active">1×</button>
-        <button data-speed="2">2×</button>
-        <button data-speed="4">4×</button>
+      <div id="topbar-main">
+        <div class="brand">ROUTEX</div>
+        <div class="stat primary-stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
+        <button id="btn-menu" title="Menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="topbar-content">
+          <span class="icon menu-open-icon" data-icon="menu"></span>
+          <span class="icon menu-close-icon" data-icon="close"></span>
+        </button>
+        <div id="topbar-content">
+          <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
+          <div class="stat"><span class="label">RP</span><span id="stat-rp">0</span></div>
+          <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
+          <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
+          <div class="spacer"></div>
+          <div id="speed-controls">
+            <button data-speed="0" title="Pause" aria-label="Pause"><span class="icon" data-icon="pause"></span></button>
+            <button data-speed="1" class="active" title="Vitesse 1×" aria-label="Vitesse 1×"><span class="icon" data-icon="play"></span></button>
+            <button data-speed="2" title="Vitesse 2×" aria-label="Vitesse 2×"><span class="icon" data-icon="fast"></span></button>
+            <button data-speed="4" title="Vitesse 4×" aria-label="Vitesse 4×"><span class="icon" data-icon="fastPlus"></span></button>
+          </div>
+          <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
+          <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
+          <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
+          <button id="btn-settings" title="Paramètres"><span class="icon" data-icon="settings"></span></button>
+        </div>
       </div>
-      <label class="grid-toggle"><input type="checkbox" id="toggle-grid" checked> Grille</label>
-      <button id="btn-save">Sauvegarder</button>
-      <button id="btn-load">Charger</button>
+      <aside id="inspector" class="hidden"></aside>
     </header>
     <div id="main">
-      <aside id="toolbar"></aside>
       <div id="viewport">
         <canvas id="game-canvas"></canvas>
+        <aside id="quest-note">
+          <div class="postit-title"><span class="icon" data-icon="quest"></span> Quêtes</div>
+          <div id="quest-text">-</div>
+        </aside>
+        <aside id="toolbar" class="hidden"></aside>
+        <div id="quick-actions">
+          <button id="btn-structures" class="quick-button"><span class="icon" data-icon="structures"></span><span>Structures</span></button>
+          <button id="btn-research" class="quick-button"><span class="icon" data-icon="research"></span><span>Recherche</span></button>
+        </div>
+        <div id="pan-controls">
+          <button data-pan="up" title="Haut" aria-label="Haut"><span class="icon" data-icon="arrowUp"></span></button>
+          <button data-pan="left" title="Gauche" aria-label="Gauche"><span class="icon" data-icon="arrowLeft"></span></button>
+          <button data-pan="down" title="Bas" aria-label="Bas"><span class="icon" data-icon="arrowDown"></span></button>
+          <button data-pan="right" title="Droite" aria-label="Droite"><span class="icon" data-icon="arrowRight"></span></button>
+        </div>
         <div id="notifications"></div>
       </div>
-      <aside id="inspector"></aside>
+    </div>
+    <div id="settings-page" class="hidden">
+      <section class="settings-card">
+        <h2>Paramètres</h2>
+        <label><span class="icon" data-icon="sound"></span><span>Sons</span><input type="checkbox" id="toggle-sound" checked></label>
+        <label><span class="icon" data-icon="dark"></span><span>Mode sombre</span><input type="checkbox" id="toggle-dark"></label>
+        <button id="btn-new-map"><span class="icon" data-icon="map"></span><span>Nouvelle carte</span></button>
+        <button id="btn-settings-close">Fermer</button>
+      </section>
     </div>
   </div>
   <script type="module" src="src/main.js"></script>

@@ -10,6 +10,13 @@ export class RandomEvents {
     this.priority = 0;
     this.roadworks = [];
   }
+  reset() {
+    this.rng = createRng((Math.random() * 4294967295) >>> 0);
+    this.timer = 40;
+    this.surge = 0;
+    this.priority = 0;
+    this.roadworks = [];
+  }
   spawnScale() {
     return this.surge > 0 ? 2 : 1;
   }

@@ -1,4 +1,4 @@
-import { PROVIDER_INTERVAL, PROVIDER_BUFFER, COMPACTOR } from '../data/definitions.js';
+import { COMPACTOR, providerIntervalForLevel, providerBufferForLevel } from '../data/definitions.js';
 import { createRng } from '../core/rng.js';
 
 export class Machines {
@@ -14,6 +14,7 @@ export class Machines {
     this.time += dt;
     this.updateProviders(dt);
     this.updateCompactors(dt);
+    this.updateBuildings(dt);
   }
   updateProviders(dt) {
     const scale = this.randomEvents ? this.randomEvents.spawnScale() : 1;
@@ -26,7 +27,7 @@ export class Machines {
         provider.launchCooldown = 0;
       }
       if (provider.cooldown <= 0) {
-        provider.cooldown = PROVIDER_INTERVAL;
+        provider.cooldown = providerIntervalForLevel(provider.level || 1);
         this.trySpawn(provider);
       }
       if (provider.buffer.length > 0 && provider.launchCooldown <= 0 && provider.buffer[0].state === 'buffered') {
@@ -35,7 +36,7 @@ export class Machines {
     }
   }
   trySpawn(provider) {
-    if (provider.buffer.length >= PROVIDER_BUFFER) return;
+    if (provider.buffer.length >= providerBufferForLevel(provider.level || 1)) return;
     const candidates = [...this.world.receivers.values()];
     if (candidates.length === 0) return;
     const destination = candidates[this.rng.int(candidates.length)];
@@ -51,6 +52,17 @@ export class Machines {
     }
     this.parcels.spawn(provider, type, destination);
     provider.produced++;
+  }
+  updateBuildings(dt) {
+    for (const building of this.world.buildings.values()) {
+      building.cooldown = Math.max(0, (building.cooldown || 0) - dt);
+      if (building.kind !== 'warehouse') continue;
+      if (building.processing || building.cooldown > 0 || building.queue.length === 0) continue;
+      building.processing = true;
+      this.parcels.releaseWarehouse(building).finally(() => {
+        building.processing = false;
+      });
+    }
   }
   updateCompactors(dt) {
     for (const compactor of this.world.compactors.values()) {

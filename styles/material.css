@@ -1,0 +1,47 @@
+@keyframes md-expressive-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes md-expressive-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+#toolbar:not(.hidden),
+#inspector:not(.hidden),
+.settings-card,
+.notification {
+  animation: md-expressive-enter var(--md-duration-medium) var(--md-ease-expressive) both;
+}
+
+.quick-button {
+  animation: md-expressive-pop var(--md-duration-medium) var(--md-ease-expressive) both;
+}
+
+button:active,
+.quick-button:active {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

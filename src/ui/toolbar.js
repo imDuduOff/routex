@@ -1,6 +1,7 @@
 import { TOOLS, TECHS } from '../data/definitions.js';
 import { emit, on } from '../core/events.js';
 import { techById } from '../core/progress.js';
+import { icon } from './icons.js';
 
 export class Toolbar {
   constructor(progress, economy, onTool) {
@@ -16,18 +17,23 @@ export class Toolbar {
   }
   build() {
     const construction = document.createElement('section');
-    construction.className = 'panel-section';
+    construction.className = 'panel-section construction-section';
     const constructionTitle = document.createElement('h2');
     constructionTitle.textContent = 'Construction';
     construction.appendChild(constructionTitle);
     for (const tool of TOOLS) {
       const btn = document.createElement('button');
       btn.className = 'tool-button';
+      const iconEl = document.createElement('span');
+      iconEl.className = 'icon';
+      iconEl.innerHTML = icon(tool.id);
       const name = document.createElement('span');
+      name.className = 'name';
       name.textContent = tool.name;
       const cost = document.createElement('span');
       cost.className = 'cost';
       cost.textContent = tool.costLabel || (tool.cost > 0 ? `${tool.cost} $` : '');
+      btn.appendChild(iconEl);
       btn.appendChild(name);
       btn.appendChild(cost);
       btn.addEventListener('click', () => this.selectTool(tool));
@@ -36,7 +42,7 @@ export class Toolbar {
     }
     this.root.appendChild(construction);
     const techs = document.createElement('section');
-    techs.className = 'panel-section';
+    techs.className = 'panel-section techs-section';
     const techsTitle = document.createElement('h2');
     techsTitle.textContent = 'Technologies';
     techs.appendChild(techsTitle);
@@ -44,11 +50,19 @@ export class Toolbar {
       const btn = document.createElement('button');
       btn.className = 'tech-button';
       btn.title = tech.description;
+      const iconEl = document.createElement('span');
+      iconEl.className = 'icon';
+      iconEl.innerHTML = icon(tech.id);
       const name = document.createElement('span');
+      name.className = 'tech-name';
       name.textContent = tech.name;
       const cost = document.createElement('span');
       cost.className = 'tech-cost';
-      cost.textContent = `${tech.cost} $ · ${tech.requires.deliveries} livraisons`;
+      const requirements = [];
+      if (tech.requires.deliveries) requirements.push(`${tech.requires.deliveries} livraisons`);
+      if (tech.points) requirements.push(`${tech.points} RP`);
+      cost.textContent = `${tech.cost} $ · ${requirements.join(' · ')}`;
+      btn.appendChild(iconEl);
       btn.appendChild(name);
       btn.appendChild(cost);
       btn.addEventListener('click', () => {
