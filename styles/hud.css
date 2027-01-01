@@ -8,7 +8,7 @@
 }
 
 .brand {
-  font-family: "Comic Sans MS", "Segoe Print", cursive;
+  font-family: "Segoe UI", system-ui, sans-serif;
   font-weight: 700;
   letter-spacing: 0.2em;
 }

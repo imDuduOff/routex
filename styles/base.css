@@ -62,7 +62,7 @@ button:disabled {
 }
 
 h2 {
-  font-family: "Comic Sans MS", "Segoe Print", cursive;
+  font-family: "Segoe UI", system-ui, sans-serif;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
