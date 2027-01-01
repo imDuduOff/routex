@@ -1,0 +1,75 @@
+export const WORLD_W = 48;
+export const WORLD_H = 30;
+
+export const STRUCT = {
+  NONE: 0,
+  ROAD: 1,
+  BRIDGE: 2,
+  PROVIDER: 3,
+  RECEIVER: 4,
+  COMPACTOR: 5
+};
+
+export const COSTS = {
+  road: 4,
+  bridge: 15,
+  provider: 120,
+  receiver: 150,
+  compactor: 200
+};
+
+export const MAINTENANCE = {
+  road: 0.02,
+  bridge: 0.05,
+  provider: 0.05,
+  receiver: 0.05,
+  compactor: 0.2
+};
+
+export const PARCEL_TYPES = {
+  standard: { value: 10, speed: 1, color: '#334155' },
+  express: { value: 20, speed: 1.6, color: '#b45309' },
+  fragile: { value: 15, speed: 0.75, color: '#0e7490' }
+};
+
+export const PROVIDER_INTERVAL = 6;
+export const PROVIDER_BUFFER = 4;
+export const RECEIVER_BASE_CAPACITY = 12;
+export const RECEIVER_MAX_LEVEL = 5;
+export const COMPACTOR = { capacity: 3, cooldown: 2, waitLimit: 5 };
+export const PARCEL_SPEED = 2.2;
+
+export function upgradeCost(level) {
+  return 80 + level * 60;
+}
+
+export function capacityForLevel(level) {
+  return RECEIVER_BASE_CAPACITY + (level - 1) * 8;
+}
+
+export const TECHS = [
+  { id: 'bridges', name: 'Ponts', cost: 100, requires: { deliveries: 0 }, description: 'Construire des ponts sur les rivières.' },
+  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer la capacité des récepteurs.' },
+  { id: 'compaction', name: 'Compactage', cost: 180, requires: { deliveries: 10 }, description: 'Regrouper les colis dans des machines de compactage.' },
+  { id: 'express', name: 'Colis express', cost: 150, requires: { deliveries: 20 }, description: 'Les fournisseurs émettent des colis express rapides et chers.' },
+  { id: 'fragile', name: 'Colis fragiles', cost: 150, requires: { deliveries: 35 }, description: 'Des colis fragiles lents mais à forte valeur.' }
+];
+
+export const OBJECTIVES = [
+  { id: 'obj1', text: 'Livrer 3 colis', goal: { deliveries: 3 }, reward: 120 },
+  { id: 'obj2', text: 'Livrer 10 colis', goal: { deliveries: 10 }, reward: 180 },
+  { id: 'obj3', text: 'Gagner 500 $ au total', goal: { earned: 500 }, reward: 250 },
+  { id: 'obj4', text: 'Livrer 30 colis', goal: { deliveries: 30 }, reward: 400 },
+  { id: 'obj5', text: 'Livrer 60 colis', goal: { deliveries: 60 }, reward: 600 },
+  { id: 'obj6', text: 'Atteindre 2000 $ de gains', goal: { earned: 2000 }, reward: 1000 }
+];
+
+export const TOOLS = [
+  { id: 'select', name: 'Sélection', cost: 0, tech: null },
+  { id: 'road', name: 'Route', cost: COSTS.road, tech: null },
+  { id: 'bridge', name: 'Pont', cost: COSTS.bridge, tech: 'bridges' },
+  { id: 'provider', name: 'Fournisseur', cost: COSTS.provider, tech: null },
+  { id: 'receiver', name: 'Récepteur', cost: COSTS.receiver, tech: null },
+  { id: 'compactor', name: 'Compacteur', cost: COSTS.compactor, tech: 'compaction' },
+  { id: 'bulldoze', name: 'Destruction', cost: 0, tech: null }
+];

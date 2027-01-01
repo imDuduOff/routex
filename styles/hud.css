@@ -1,0 +1,85 @@
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat .label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.stat span:last-child {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stat .negative {
+  color: #dc2626;
+}
+
+.stat.objective {
+  max-width: 280px;
+}
+
+.stat.objective span:last-child {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+#speed-controls {
+  display: flex;
+  gap: 4px;
+}
+
+#speed-controls button.active {
+  background: #1f2937;
+  color: #ffffff;
+  border-color: #1f2937;
+}
+
+.grid-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+#notifications {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+  pointer-events: none;
+}
+
+.notification {
+  background: #1f2937;
+  color: #f9fafb;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  opacity: 0.92;
+}

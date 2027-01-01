@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROUTEX</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/hud.css">
+  <link rel="stylesheet" href="styles/panels.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">ROUTEX</div>
+      <div class="stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
+      <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
+      <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
+      <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
+      <div class="spacer"></div>
+      <div id="speed-controls">
+        <button data-speed="0" title="Pause">II</button>
+        <button data-speed="1" class="active">1×</button>
+        <button data-speed="2">2×</button>
+        <button data-speed="4">4×</button>
+      </div>
+      <label class="grid-toggle"><input type="checkbox" id="toggle-grid" checked> Grille</label>
+      <button id="btn-save">Sauvegarder</button>
+      <button id="btn-load">Charger</button>
+    </header>
+    <div id="main">
+      <aside id="toolbar"></aside>
+      <div id="viewport">
+        <canvas id="game-canvas"></canvas>
+        <div id="notifications"></div>
+      </div>
+      <aside id="inspector"></aside>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

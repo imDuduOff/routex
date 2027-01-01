@@ -1,0 +1,60 @@
+# ROUTEX
+
+Jeu de gestion et de construction de réseaux logistiques en 2D, entièrement frontend : HTML, CSS, JavaScript natif, Canvas 2D, Web Workers, IndexedDB et WebAssembly compilé depuis Rust. Aucun backend, aucune API distante : tout fonctionne localement dans le navigateur.
+
+## Principe
+
+Les fournisseurs (carrés) génèrent des colis qui doivent rejoindre les récepteurs (triangles). Le joueur trace des routes sur la grille pour relier les points. Les rivières (lignes bleues) bloquent le passage : il faut construire des ponts pour les franchir. Chaque colis se déplace individuellement en temps réel le long des routes.
+
+- Les récepteurs ont une capacité maximale : quand elle est atteinte, ils ne peuvent plus recevoir de colis. Améliorez-les, construisez-en de nouveaux ou compactez les colis.
+- Les compacteurs regroupent jusqu'à 3 colis de même destination en un seul colis compacté, plus rentable à la livraison, tout en conservant le détail des colis d'origine pour les statistiques.
+- L'économie repose sur l'argent : coûts de construction, entretien continu des infrastructures, revenus des livraisons (valorisés selon la distance) et récompenses d'objectifs.
+- Des technologies se débloquent avec les livraisons : ponts, rénovation des récepteurs, compactage, colis express, colis fragiles.
+- Des événements aléatoires influencent le réseau : pics de production, travaux coupant une route temporairement, colis prioritaires.
+
+## Lancement
+
+Servez simplement les fichiers avec n'importe quel serveur statique, par exemple :
+
+```bash
+python3 -m http.server 8000
+```
+
+puis ouvrez http://localhost:8000 dans un navigateur.
+
+## Contrôles
+
+- Clic gauche : sélectionner un élément ou construire avec l'outil actif.
+- Glisser avec un outil Route, Pont ou Destruction : agir sur plusieurs cases.
+- Glisser avec le bouton droit ou molette : déplacer la caméra.
+- Molette : zoom.
+- Échap : revenir à l'outil Sélection.
+- Boutons de vitesse dans la barre supérieure : pause, 1×, 2×, 4×.
+
+Les sauvegardes sont stockées dans IndexedDB (boutons Sauvegarder / Charger, plus une sauvegarde automatique régulière). Les préférences d'affichage sont dans LocalStorage.
+
+## WebAssembly (optionnel)
+
+Le pathfinding A* est implémenté en JavaScript (module principal et Web Worker) et en Rust. Si le binaire WebAssembly est présent, il est utilisé en priorité ; sinon le jeu utilise automatiquement les implémentations JavaScript.
+
+Pour compiler le module Rust :
+
+```bash
+rustup target add wasm32-unknown-unknown
+cd rust/routex-sim
+cargo build --release --target wasm32-unknown-unknown
+mkdir -p pkg
+cp target/wasm32-unknown-unknown/release/routex_sim.wasm pkg/routex_sim.wasm
+```
+
+## Architecture
+
+- `src/core` : boucle de jeu, bus d'événements, générateur aléatoire, progression (technologies, objectifs, statistiques).
+- `src/data` : définitions du game design (coûts, technologies, objectifs, outils) et scénario de carte.
+- `src/world` : grille, monde (entités), événements aléatoires.
+- `src/sim` : réseau de construction, pathfinding A*, colis, machines (fournisseurs, compacteurs), économie.
+- `src/render` : caméra et rendu Canvas 2D.
+- `src/ui` : barre supérieure, barre d'outils, panneau latéral.
+- `src/platform` : sauvegarde IndexedDB, préférences LocalStorage, chargeur Wasm, client Web Worker.
+- `workers` : worker de pathfinding.
+- `rust/routex-sim` : crate Rust compilé en WebAssembly pour le A*.

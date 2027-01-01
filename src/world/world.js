@@ -1,0 +1,126 @@
+import { Grid } from './grid.js';
+import { STRUCT, WORLD_W, WORLD_H, RECEIVER_BASE_CAPACITY } from '../data/definitions.js';
+import { createScenario } from '../data/scenarios.js';
+
+export class World {
+  constructor() {
+    this.grid = new Grid(WORLD_W, WORLD_H);
+    this.providers = new Map();
+    this.receivers = new Map();
+    this.compactors = new Map();
+    this.occupancy = new Map();
+    this.nextId = 1;
+    this.version = 0;
+  }
+  static generate() {
+    const world = new World();
+    const scenario = createScenario();
+    for (const cell of scenario.rivers) world.grid.setRiver(cell.x, cell.y);
+    for (const cell of scenario.providers) world.addProvider(cell.x, cell.y);
+    for (const cell of scenario.receivers) world.addReceiver(cell.x, cell.y);
+    return world;
+  }
+  key(x, y) {
+    return y * this.grid.w + x;
+  }
+  addProvider(x, y) {
+    const entity = {
+      id: this.nextId++,
+      kind: 'provider',
+      x,
+      y,
+      buffer: [],
+      produced: 0,
+      cooldown: 2 + Math.random() * 3,
+      launchCooldown: 0
+    };
+    this.providers.set(entity.id, entity);
+    this.occupancy.set(this.key(x, y), entity);
+    this.grid.setStructure(x, y, STRUCT.PROVIDER);
+    this.version++;
+    return entity;
+  }
+  addReceiver(x, y) {
+    const entity = {
+      id: this.nextId++,
+      kind: 'receiver',
+      x,
+      y,
+      level: 1,
+      capacity: RECEIVER_BASE_CAPACITY,
+      delivered: 0,
+      parcels: 0,
+      earned: 0
+    };
+    this.receivers.set(entity.id, entity);
+    this.occupancy.set(this.key(x, y), entity);
+    this.grid.setStructure(x, y, STRUCT.RECEIVER);
+    this.version++;
+    return entity;
+  }
+  addCompactor(x, y) {
+    const entity = {
+      id: this.nextId++,
+      kind: 'compactor',
+      x,
+      y,
+      queue: [],
+      processed: 0,
+      cooldown: 0,
+      processing: false
+    };
+    this.compactors.set(entity.id, entity);
+    this.occupancy.set(this.key(x, y), entity);
+    this.grid.setStructure(x, y, STRUCT.COMPACTOR);
+    this.version++;
+    return entity;
+  }
+  entityAt(x, y) {
+    return this.occupancy.get(this.key(x, y)) || null;
+  }
+  compactorAt(x, y) {
+    const entity = this.occupancy.get(this.key(x, y));
+    return entity && entity.kind === 'compactor' ? entity : null;
+  }
+  removeEntity(entity) {
+    this.occupancy.delete(this.key(entity.x, entity.y));
+    this.grid.setStructure(entity.x, entity.y, STRUCT.NONE);
+    if (entity.kind === 'provider') this.providers.delete(entity.id);
+    else if (entity.kind === 'receiver') this.receivers.delete(entity.id);
+    else this.compactors.delete(entity.id);
+    this.version++;
+  }
+  serialize() {
+    return {
+      grid: this.grid.serialize(),
+      nextId: this.nextId,
+      providers: [...this.providers.values()].map((provider) => ({ ...provider, buffer: [] })),
+      receivers: [...this.receivers.values()].map((receiver) => ({ ...receiver })),
+      compactors: [...this.compactors.values()].map((compactor) => ({ ...compactor, queue: [], processing: false }))
+    };
+  }
+  restore(data) {
+    this.grid = Grid.deserialize(data.grid);
+    this.providers = new Map();
+    this.receivers = new Map();
+    this.compactors = new Map();
+    this.occupancy = new Map();
+    this.nextId = data.nextId;
+    for (const provider of data.providers) {
+      provider.buffer = [];
+      this.providers.set(provider.id, provider);
+      this.occupancy.set(this.key(provider.x, provider.y), provider);
+    }
+    for (const receiver of data.receivers) {
+      this.receivers.set(receiver.id, receiver);
+      this.occupancy.set(this.key(receiver.x, receiver.y), receiver);
+    }
+    for (const compactor of data.compactors) {
+      compactor.queue = [];
+      compactor.processing = false;
+      this.compactors.set(compactor.id, compactor);
+      this.occupancy.set(this.key(compactor.x, compactor.y), compactor);
+    }
+    this.version++;
+  }
+}

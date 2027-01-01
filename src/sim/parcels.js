@@ -1,0 +1,238 @@
+import { PARCEL_TYPES, PARCEL_SPEED } from '../data/definitions.js';
+import { emit } from '../core/events.js';
+
+export class Parcels {
+  constructor(world, economy, pathfinder, progress) {
+    this.world = world;
+    this.economy = economy;
+    this.pathfinder = pathfinder;
+    this.progress = progress;
+    this.active = [];
+    this.nextId = 1;
+  }
+  spawn(provider, type, destination) {
+    const parcel = {
+      id: this.nextId++,
+      type,
+      compacted: false,
+      contents: null,
+      baseValue: PARCEL_TYPES[type].value,
+      value: PARCEL_TYPES[type].value,
+      priced: false,
+      origin: provider.id,
+      destination: destination.id,
+      state: 'buffered',
+      path: null,
+      seg: 0,
+      t: 0,
+      x: provider.x,
+      y: provider.y,
+      wait: 0,
+      pathVersion: -1
+    };
+    provider.buffer.push(parcel);
+  }
+  launchFromProvider(provider) {
+    const parcel = provider.buffer[0];
+    if (!parcel) return;
+    parcel.state = 'routing';
+    this.routeProviderParcel(provider, parcel);
+  }
+  async routeProviderParcel(provider, parcel) {
+    const result = await this.findPathToAny({ x: provider.x, y: provider.y }, parcel.destination);
+    if (this.world.providers.get(provider.id) !== provider || provider.buffer[0] !== parcel) return;
+    if (!result) {
+      parcel.state = 'buffered';
+      provider.buffer.push(provider.buffer.shift());
+      provider.launchCooldown = 2;
+      return;
+    }
+    parcel.destination = result.receiver.id;
+    provider.buffer.shift();
+    provider.launchCooldown = 0.5;
+    this.startMoving(parcel, result.path, provider.x, provider.y);
+  }
+  async findPathToAny(from, preferredId) {
+    const receivers = [...this.world.receivers.values()]
+      .filter((receiver) => receiver.delivered < receiver.capacity)
+      .sort((a, b) => this.distance(a, from) - this.distance(b, from));
+    const preferredIndex = receivers.findIndex((receiver) => receiver.id === preferredId);
+    if (preferredIndex > 0) {
+      const [preferred] = receivers.splice(preferredIndex, 1);
+      receivers.unshift(preferred);
+    }
+    for (const receiver of receivers.slice(0, 6)) {
+      const path = await this.pathfinder.find(this.world.grid, from, { x: receiver.x, y: receiver.y });
+      if (path) return { receiver, path };
+    }
+    return null;
+  }
+  startMoving(parcel, pathCells, fromX, fromY) {
+    const w = this.world.grid.w;
+    parcel.path = pathCells.map((index) => ({ x: index % w, y: Math.floor(index / w) }));
+    parcel.seg = 0;
+    parcel.t = 0;
+    parcel.x = fromX;
+    parcel.y = fromY;
+    parcel.state = 'moving';
+    parcel.pathVersion = this.world.version;
+    if (!parcel.priced) {
+      parcel.value = Math.round(parcel.baseValue * (1 + parcel.path.length * 0.01));
+      parcel.priced = true;
+    }
+    if (!this.active.includes(parcel)) this.active.push(parcel);
+    if (parcel.path.length <= 1) this.arrive(parcel);
+  }
+  update(dt) {
+    for (const parcel of [...this.active]) {
+      if (parcel.state === 'moving') this.move(parcel, dt);
+      else if (parcel.state === 'waiting') this.waitUpdate(parcel, dt);
+    }
+  }
+  move(parcel, dt) {
+    const destination = this.world.receivers.get(parcel.destination);
+    if (!destination || parcel.pathVersion !== this.world.version) {
+      this.reroute(parcel);
+      return;
+    }
+    if (parcel.seg >= parcel.path.length - 1) {
+      this.arrive(parcel);
+      return;
+    }
+    const speed = parcel.compacted ? 0.75 : PARCEL_TYPES[parcel.type].speed;
+    parcel.t += dt * PARCEL_SPEED * speed;
+    while (parcel.t >= 1) {
+      parcel.t -= 1;
+      parcel.seg++;
+      if (parcel.seg >= parcel.path.length - 1) {
+        this.arrive(parcel);
+        return;
+      }
+      this.enterCell(parcel);
+      if (parcel.state !== 'moving') return;
+      if (parcel.pathVersion !== this.world.version) {
+        this.reroute(parcel);
+        return;
+      }
+    }
+    const a = parcel.path[parcel.seg];
+    const b = parcel.path[parcel.seg + 1];
+    const t = Math.min(parcel.t, 1);
+    parcel.x = a.x + (b.x - a.x) * t;
+    parcel.y = a.y + (b.y - a.y) * t;
+  }
+  enterCell(parcel) {
+    const cell = parcel.path[parcel.seg];
+    parcel.x = cell.x;
+    parcel.y = cell.y;
+    const compactor = this.world.compactorAt(cell.x, cell.y);
+    if (compactor && !parcel.compacted && this.progress.isResearched('compaction')) {
+      parcel.state = 'queued';
+      parcel.wait = 0;
+      compactor.queue.push(parcel);
+      this.removeActive(parcel);
+    }
+  }
+  arrive(parcel) {
+    const destination = this.world.receivers.get(parcel.destination);
+    if (destination && destination.delivered < destination.capacity) this.deliver(parcel, destination);
+    else this.reroute(parcel);
+  }
+  deliver(parcel, receiver) {
+    const count = parcel.compacted ? parcel.contents.length : 1;
+    receiver.delivered += 1;
+    receiver.parcels += count;
+    receiver.earned += parcel.value;
+    this.economy.income(parcel.value);
+    this.progress.onDelivery(count, parcel.value);
+    this.removeActive(parcel);
+    emit('delivered', { parcel, receiver });
+  }
+  reroute(parcel) {
+    const current = parcel.path && parcel.path[parcel.seg] ? parcel.path[parcel.seg] : { x: Math.round(parcel.x), y: Math.round(parcel.y) };
+    parcel.state = 'routing';
+    this.routeParcel(parcel, current);
+  }
+  async routeParcel(parcel, current) {
+    const result = await this.findPathToAny(current, parcel.destination);
+    if (parcel.state !== 'routing') return;
+    if (!result) {
+      parcel.state = 'waiting';
+      parcel.wait = 0;
+      return;
+    }
+    parcel.destination = result.receiver.id;
+    const w = this.world.grid.w;
+    parcel.path = result.path.map((index) => ({ x: index % w, y: Math.floor(index / w) }));
+    parcel.seg = 0;
+    parcel.t = 0;
+    parcel.state = 'moving';
+    parcel.pathVersion = this.world.version;
+  }
+  waitUpdate(parcel, dt) {
+    parcel.wait += dt;
+    if (parcel.wait < 1) return;
+    parcel.wait = 0;
+    const destination = this.world.receivers.get(parcel.destination);
+    const current = parcel.path && parcel.path[parcel.seg] ? parcel.path[parcel.seg] : null;
+    if (destination && current && current.x === destination.x && current.y === destination.y && destination.delivered < destination.capacity) {
+      this.deliver(parcel, destination);
+      return;
+    }
+    this.reroute(parcel);
+  }
+  async compact(compactor, chosen) {
+    for (const parcel of chosen) {
+      const index = compactor.queue.indexOf(parcel);
+      if (index >= 0) compactor.queue.splice(index, 1);
+    }
+    const from = { x: compactor.x, y: compactor.y };
+    let destination = this.world.receivers.get(chosen[0].destination);
+    let path = destination ? await this.pathfinder.find(this.world.grid, from, { x: destination.x, y: destination.y }) : null;
+    if (!path) {
+      const result = await this.findPathToAny(from, chosen[0].destination);
+      if (!result) {
+        compactor.queue.push(...chosen);
+        compactor.cooldown = 2;
+        return;
+      }
+      destination = result.receiver;
+      path = result.path;
+    }
+    if (chosen.length === 1) {
+      chosen[0].destination = destination.id;
+      this.startMoving(chosen[0], path, compactor.x, compactor.y);
+    } else {
+      const contents = chosen.flatMap((parcel) => parcel.compacted ? parcel.contents : [{ type: parcel.type, value: parcel.value }]);
+      const value = Math.round(chosen.reduce((sum, parcel) => sum + parcel.value, 0) * 1.2);
+      const parcel = {
+        id: this.nextId++,
+        type: 'compacted',
+        compacted: true,
+        contents,
+        baseValue: value,
+        value,
+        priced: true,
+        origin: chosen[0].origin,
+        destination: destination.id,
+        state: 'moving',
+        path: null,
+        seg: 0,
+        t: 0,
+        x: compactor.x,
+        y: compactor.y,
+        wait: 0,
+        pathVersion: -1
+      };
+      this.startMoving(parcel, path, compactor.x, compactor.y);
+    }
+    compactor.processed += chosen.reduce((sum, parcel) => sum + (parcel.compacted ? parcel.contents.length : 1), 0);
+  }
+  removeActive(parcel) {
+    const index = this.active.indexOf(parcel);
+    if (index >= 0) this.active.splice(index, 1);
+  }
+  distance(a, b) {
+    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  }
+}
