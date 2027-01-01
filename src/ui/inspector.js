@@ -1,4 +1,4 @@
-import { OBJECTIVES, MAINTENANCE, STRUCT, upgradeCost, rateForLevel, RECEIVER_MAX_LEVEL } from '../data/definitions.js';
+import { MAINTENANCE, STRUCT, upgradeCost, rateForLevel, RECEIVER_MAX_LEVEL } from '../data/definitions.js';
 import { emit } from '../core/events.js';
 
 const KIND_LABELS = { provider: 'Fournisseur', receiver: 'Récepteur', compactor: 'Compacteur' };
@@ -52,17 +52,6 @@ export class Inspector {
     else this.renderTile(this.selection.x, this.selection.y);
   }
   renderDefault() {
-    const objectives = section('Objectifs');
-    OBJECTIVES.forEach((objective, index) => {
-      const row = document.createElement('div');
-      row.className = 'objective-row';
-      if (index < this.progress.objectiveIndex) row.classList.add('done');
-      else if (index === this.progress.objectiveIndex) row.classList.add('current');
-      const marker = index < this.progress.objectiveIndex ? '✓' : index === this.progress.objectiveIndex ? '→' : '·';
-      row.textContent = `${marker} ${objective.text} (+${objective.reward} $)`;
-      objectives.appendChild(row);
-    });
-    this.root.appendChild(objectives);
     const stats = section('Statistiques');
     const network = this.network.stats();
     addRows(stats, [

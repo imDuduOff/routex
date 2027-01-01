@@ -29,7 +29,9 @@ puis ouvrez http://localhost:8000 dans un navigateur.
 - Glisser avec l'outil Destruction : supprimer plusieurs cases.
 - Glisser avec le bouton droit ou molette : déplacer la caméra.
 - Molette : zoom.
-- Échap : revenir à l'outil Sélection.
+- Échap : revenir à l'outil Sélection et fermer les menus.
+- Les boutons bleus en bas à gauche ouvrent les menus Structures et Recherche.
+- Les quêtes sont affichées sur un post-it flottant en haut à gauche.
 - Boutons de vitesse dans la barre supérieure : pause, 1×, 2×, 4×.
 
 Les sauvegardes sont stockées dans IndexedDB (boutons Sauvegarder / Charger, plus une sauvegarde automatique régulière). Les préférences d'affichage sont dans LocalStorage.

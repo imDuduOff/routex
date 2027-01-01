@@ -23,14 +23,22 @@
         <button data-speed="2">2×</button>
         <button data-speed="4">4×</button>
       </div>
-      <label class="grid-toggle"><input type="checkbox" id="toggle-grid" checked> Grille</label>
-      <button id="btn-save">Sauvegarder</button>
-      <button id="btn-load">Charger</button>
+      <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
+      <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
+      <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
     </header>
     <div id="main">
-      <aside id="toolbar"></aside>
       <div id="viewport">
         <canvas id="game-canvas"></canvas>
+        <aside id="quest-note">
+          <div class="postit-title"><span class="icon" data-icon="quest"></span> Quêtes</div>
+          <div id="quest-text">-</div>
+        </aside>
+        <aside id="toolbar" class="hidden"></aside>
+        <div id="quick-actions">
+          <button id="btn-structures" class="quick-button"><span class="icon" data-icon="structures"></span><span>Structures</span></button>
+          <button id="btn-research" class="quick-button"><span class="icon" data-icon="research"></span><span>Recherche</span></button>
+        </div>
         <div id="notifications"></div>
       </div>
       <aside id="inspector"></aside>

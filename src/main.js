@@ -15,6 +15,7 @@ import { Renderer } from './render/renderer.js';
 import { Hud } from './ui/hud.js';
 import { Toolbar } from './ui/toolbar.js';
 import { Inspector } from './ui/inspector.js';
+import { icon } from './ui/icons.js';
 import { STRUCT } from './data/definitions.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -32,10 +33,39 @@ const hud = new Hud(economy, progress, parcels);
 const inspector = new Inspector(world, economy, progress, network, parcels);
 let currentTool = 'select';
 let routeSource = null;
+const toolbarElement = document.getElementById('toolbar');
+let quickSection = null;
+document.querySelectorAll('[data-icon]').forEach((element) => {
+  element.innerHTML = icon(element.dataset.icon);
+});
 const toolbar = new Toolbar(progress, economy, (tool) => {
   currentTool = tool;
   routeSource = null;
+  closeQuickMenu();
 });
+
+function closeQuickMenu() {
+  toolbarElement.classList.add('hidden');
+  quickSection = null;
+  document.getElementById('btn-structures').classList.remove('active');
+  document.getElementById('btn-research').classList.remove('active');
+}
+
+function toggleQuickSection(section) {
+  if (quickSection === section && !toolbarElement.classList.contains('hidden')) {
+    closeQuickMenu();
+    return;
+  }
+  quickSection = section;
+  toolbarElement.classList.remove('hidden');
+  toolbarElement.querySelector('.construction-section').classList.toggle('hidden', section !== 'structures');
+  toolbarElement.querySelector('.techs-section').classList.toggle('hidden', section !== 'research');
+  document.getElementById('btn-structures').classList.toggle('active', section === 'structures');
+  document.getElementById('btn-research').classList.toggle('active', section === 'research');
+}
+
+document.getElementById('btn-structures').addEventListener('click', () => toggleQuickSection('structures'));
+document.getElementById('btn-research').addEventListener('click', () => toggleQuickSection('research'));
 
 let panning = null;
 let dragging = false;
@@ -135,6 +165,7 @@ canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     routeSource = null;
+    closeQuickMenu();
     toolbar.selectById('select');
   }
 });
@@ -202,6 +233,7 @@ async function doLoad() {
     progress.restore(data.progress);
     parcels.active.length = 0;
     routeSource = null;
+    closeQuickMenu();
     inspector.showDefault();
     toolbar.refresh();
     hud.notify('Partie chargée.');

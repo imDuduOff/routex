@@ -1,4 +1,5 @@
 import { on } from '../core/events.js';
+import { OBJECTIVES } from '../data/definitions.js';
 
 export class Hud {
   constructor(economy, progress, parcels) {
@@ -9,6 +10,7 @@ export class Hud {
     this.deliveriesEl = document.getElementById('stat-deliveries');
     this.parcelsEl = document.getElementById('stat-parcels');
     this.objectiveEl = document.getElementById('stat-objective');
+    this.questEl = document.getElementById('quest-text');
     this.lastNotification = { text: '', time: 0 };
     on('notification', ({ text }) => this.notify(text));
   }
@@ -20,11 +22,15 @@ export class Hud {
     const objective = this.progress.currentObjective();
     if (!objective) {
       this.objectiveEl.textContent = 'Tous terminés';
+      this.questEl.textContent = 'Toutes les quêtes sont terminées.';
       return;
     }
     const current = objective.goal.deliveries ? this.progress.stats.deliveries : this.progress.stats.earned;
     const goal = objective.goal.deliveries || objective.goal.earned;
-    this.objectiveEl.textContent = `${objective.text} (${Math.min(Math.floor(current), goal)}/${goal})`;
+    const progressText = `${objective.text} (${Math.min(Math.floor(current), goal)}/${goal})`;
+    this.objectiveEl.textContent = progressText;
+    const next = OBJECTIVES[this.progress.objectiveIndex + 1];
+    this.questEl.textContent = `${progressText} · +${objective.reward} $${next ? ` · À suivre : ${next.text}` : ''}`;
   }
   notify(text) {
     const now = performance.now();
