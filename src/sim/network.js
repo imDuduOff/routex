@@ -1,5 +1,6 @@
 import { STRUCT, COSTS, MAINTENANCE } from '../data/definitions.js';
 import { emit } from '../core/events.js';
+import { findPathJS } from './pathfinding.js';
 
 const ENTITY_LABELS = { provider: 'Fournisseur', receiver: 'Récepteur', compactor: 'Compacteur' };
 
@@ -69,6 +70,64 @@ export class Network {
     else this.world.addCompactor(x, y);
     emit('notification', { text: `${ENTITY_LABELS[kind]} construit en (${x}, ${y}).` });
     return true;
+  }
+  planRoute(from, to) {
+    const grid = this.world.grid;
+    const canBridge = this.progress.isResearched('bridges');
+    const passable = new Uint8Array(grid.w * grid.h);
+    for (let index = 0; index < passable.length; index++) {
+      if (grid.closed.has(index)) continue;
+      if (grid.structure[index] !== STRUCT.NONE) passable[index] = 1;
+      else if (grid.river[index] === 1) passable[index] = canBridge ? 1 : 0;
+      else passable[index] = 1;
+    }
+    const path = findPathJS(grid.w, grid.h, passable, from.x, from.y, to.x, to.y);
+    if (!path) return null;
+    let roadCells = 0;
+    let bridgeCells = 0;
+    for (const index of path) {
+      if (grid.structure[index] !== STRUCT.NONE) continue;
+      if (grid.river[index] === 1) bridgeCells++;
+      else roadCells++;
+    }
+    return {
+      path,
+      distance: path.length - 1,
+      roadCells,
+      bridgeCells,
+      cost: roadCells * COSTS.road + bridgeCells * COSTS.bridge
+    };
+  }
+  buildRoute(from, to) {
+    const plan = this.planRoute(from, to);
+    if (!plan) {
+      const canBridge = this.progress.isResearched('bridges');
+      emit('notification', {
+        text: canBridge ? 'Aucun itinéraire possible entre ces deux points.' : 'Aucun contournement possible sans la technologie « Ponts ».'
+      });
+      return null;
+    }
+    if (plan.cost === 0) {
+      emit('notification', { text: 'Ces points sont déjà reliés.' });
+      return plan;
+    }
+    if (!this.economy.canAfford(plan.cost)) {
+      emit('notification', { text: `Route trop chère : ${plan.cost} $ pour ${plan.distance} cases.` });
+      return null;
+    }
+    this.economy.charge(plan.cost);
+    const grid = this.world.grid;
+    for (const index of plan.path) {
+      if (grid.structure[index] !== STRUCT.NONE) continue;
+      const x = index % grid.w;
+      const y = Math.floor(index / grid.w);
+      grid.setStructure(x, y, grid.river[index] === 1 ? STRUCT.BRIDGE : STRUCT.ROAD);
+    }
+    this.world.version++;
+    emit('notification', {
+      text: `Route construite : ${plan.distance} cases, ${plan.roadCells} routes et ${plan.bridgeCells} ponts pour ${plan.cost} $.`
+    });
+    return plan;
   }
   remove(x, y) {
     const grid = this.world.grid;

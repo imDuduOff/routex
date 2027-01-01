@@ -31,8 +31,10 @@ const renderer = new Renderer(canvas);
 const hud = new Hud(economy, progress, parcels);
 const inspector = new Inspector(world, economy, progress, network, parcels);
 let currentTool = 'select';
+let routeSource = null;
 const toolbar = new Toolbar(progress, economy, (tool) => {
   currentTool = tool;
+  routeSource = null;
 });
 
 let panning = null;
@@ -55,9 +57,42 @@ function applyTool(cell) {
     else inspector.showDefault();
     return;
   }
-  if (currentTool === 'road') network.buildRoad(cell.x, cell.y);
-  else if (currentTool === 'bridge') network.buildBridge(cell.x, cell.y);
-  else if (currentTool === 'provider') network.buildEntity('provider', cell.x, cell.y);
+  if (currentTool === 'route') {
+    if (routeSource && world.providers.get(routeSource.id) !== routeSource) routeSource = null;
+    const entity = world.entityAt(cell.x, cell.y);
+    if (!routeSource) {
+      if (entity && entity.kind === 'provider') {
+        routeSource = entity;
+        inspector.show({ type: 'entity', entity });
+        hud.notify('Fournisseur sélectionné. Cliquez sur un récepteur pour calculer et construire la route.');
+      } else {
+        hud.notify('Sélectionnez d’abord un fournisseur avec l’outil Route.');
+      }
+      return;
+    }
+    if (entity && entity.kind === 'provider') {
+      if (entity.id === routeSource.id) {
+        routeSource = null;
+        hud.notify('Sélection de route annulée.');
+      } else {
+        routeSource = entity;
+        inspector.show({ type: 'entity', entity });
+        hud.notify('Nouveau fournisseur sélectionné. Cliquez sur un récepteur.');
+      }
+      return;
+    }
+    if (entity && entity.kind === 'receiver') {
+      const plan = network.buildRoute(routeSource, entity);
+      if (plan) {
+        routeSource = null;
+        inspector.showDefault();
+      }
+      return;
+    }
+    hud.notify('Cliquez sur un récepteur pour terminer la route.');
+    return;
+  }
+  if (currentTool === 'provider') network.buildEntity('provider', cell.x, cell.y);
   else if (currentTool === 'receiver') network.buildEntity('receiver', cell.x, cell.y);
   else if (currentTool === 'compactor') network.buildEntity('compactor', cell.x, cell.y);
   else if (currentTool === 'bulldoze') network.remove(cell.x, cell.y);
@@ -81,9 +116,7 @@ window.addEventListener('mousemove', (event) => {
     return;
   }
   hover = cellFromEvent(event);
-  if (dragging && (currentTool === 'road' || currentTool === 'bridge' || currentTool === 'bulldoze')) {
-    applyTool(hover);
-  }
+  if (dragging && currentTool === 'bulldoze') applyTool(hover);
 });
 
 window.addEventListener('mouseup', () => {
@@ -100,7 +133,10 @@ canvas.addEventListener('wheel', (event) => {
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') toolbar.selectById('select');
+  if (event.key === 'Escape') {
+    routeSource = null;
+    toolbar.selectById('select');
+  }
 });
 
 window.addEventListener('resize', () => {
@@ -165,6 +201,7 @@ async function doLoad() {
     economy.restore(data.economy);
     progress.restore(data.progress);
     parcels.active.length = 0;
+    routeSource = null;
     inspector.showDefault();
     toolbar.refresh();
     hud.notify('Partie chargée.');

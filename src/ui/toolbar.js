@@ -27,7 +27,7 @@ export class Toolbar {
       name.textContent = tool.name;
       const cost = document.createElement('span');
       cost.className = 'cost';
-      cost.textContent = tool.cost > 0 ? `${tool.cost} $` : '';
+      cost.textContent = tool.costLabel || (tool.cost > 0 ? `${tool.cost} $` : '');
       btn.appendChild(name);
       btn.appendChild(cost);
       btn.addEventListener('click', () => this.selectTool(tool));

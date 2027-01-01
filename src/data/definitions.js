@@ -67,8 +67,7 @@ export const OBJECTIVES = [
 
 export const TOOLS = [
   { id: 'select', name: 'Sélection', cost: 0, tech: null },
-  { id: 'road', name: 'Route', cost: COSTS.road, tech: null },
-  { id: 'bridge', name: 'Pont', cost: COSTS.bridge, tech: 'bridges' },
+  { id: 'route', name: 'Route', cost: 0, costLabel: 'selon distance', tech: null },
   { id: 'provider', name: 'Fournisseur', cost: COSTS.provider, tech: null },
   { id: 'receiver', name: 'Récepteur', cost: COSTS.receiver, tech: null },
   { id: 'compactor', name: 'Compacteur', cost: COSTS.compactor, tech: 'compaction' },
