@@ -48,6 +48,21 @@ let quickSection = null;
 document.querySelectorAll('[data-icon]').forEach((element) => {
   element.innerHTML = icon(element.dataset.icon);
 });
+const topbar = document.getElementById('topbar');
+const menuButton = document.getElementById('btn-menu');
+const topbarContent = document.getElementById('topbar-content');
+function setMenuOpen(open) {
+  topbar.classList.toggle('menu-open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+}
+menuButton.addEventListener('click', () => setMenuOpen(!topbar.classList.contains('menu-open')));
+topbarContent.addEventListener('click', (event) => {
+  if (event.target.closest?.('button, input, label')) setMenuOpen(false);
+});
+document.addEventListener('click', (event) => {
+  if (topbar.classList.contains('menu-open') && !topbar.contains(event.target)) setMenuOpen(false);
+});
 const toolbar = new Toolbar(progress, economy, (tool) => {
   currentTool = tool;
   routeSource = null;
@@ -79,6 +94,9 @@ document.getElementById('btn-research').addEventListener('click', () => toggleQu
 
 let panning = null;
 let dragging = false;
+let touchState = null;
+let pinchState = null;
+let lastTouchAt = -Infinity;
 let hover = null;
 let inspectorFrames = 0;
 
@@ -137,6 +155,8 @@ function applyTool(cell) {
 }
 
 canvas.addEventListener('mousedown', (event) => {
+  if (performance.now() - lastTouchAt < 500) return;
+  setMenuOpen(false);
   if (event.button === 1 || event.button === 2) {
     panning = { x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false };
     event.preventDefault();
@@ -165,6 +185,75 @@ window.addEventListener('mousemove', (event) => {
 window.addEventListener('mouseup', () => {
   panning = null;
   dragging = false;
+});
+
+canvas.addEventListener('touchstart', (event) => {
+  lastTouchAt = performance.now();
+  setMenuOpen(false);
+  if (event.touches.length === 2) {
+    const [first, second] = event.touches;
+    touchState = null;
+    pinchState = {
+      distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
+    };
+    event.preventDefault();
+    return;
+  }
+  if (event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  touchState = { x: touch.clientX, y: touch.clientY, startX: touch.clientX, startY: touch.clientY, moved: false };
+  pinchState = null;
+  event.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (event) => {
+  if (event.touches.length === 2 && pinchState) {
+    const [first, second] = event.touches;
+    const distance = Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+    const x = (first.clientX + second.clientX) / 2;
+    const y = (first.clientY + second.clientY) / 2;
+    const rect = canvas.getBoundingClientRect();
+    camera.zoomAt(x - rect.left, y - rect.top, pinchState.distance - distance);
+    pinchState = { distance };
+    event.preventDefault();
+    return;
+  }
+  if (event.touches.length !== 1 || !touchState) return;
+  const touch = event.touches[0];
+  const distance = Math.hypot(touch.clientX - touchState.startX, touch.clientY - touchState.startY);
+  if (!touchState.moved && distance < 6) return;
+  if (!touchState.moved && currentTool === 'bulldoze') applyTool(cellFromEvent({ clientX: touchState.startX, clientY: touchState.startY }));
+  touchState.moved = true;
+  if (currentTool === 'bulldoze') {
+    hover = cellFromEvent(touch);
+    applyTool(hover);
+  } else {
+    camera.pan(touch.clientX - touchState.x, touch.clientY - touchState.y);
+  }
+  touchState.x = touch.clientX;
+  touchState.y = touch.clientY;
+  event.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('touchend', (event) => {
+  if (event.touches.length === 0) {
+    if (touchState && !touchState.moved) applyTool(cellFromEvent({ clientX: touchState.startX, clientY: touchState.startY }));
+    touchState = null;
+    pinchState = null;
+    event.preventDefault();
+    return;
+  }
+  if (event.touches.length === 1) {
+    const touch = event.touches[0];
+    touchState = { x: touch.clientX, y: touch.clientY, startX: touch.clientX, startY: touch.clientY, moved: Boolean(pinchState) };
+    pinchState = null;
+  }
+  event.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('touchcancel', () => {
+  touchState = null;
+  pinchState = null;
 });
 
 canvas.addEventListener('wheel', (event) => {
@@ -198,6 +287,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     routeSource = null;
     closeQuickMenu();
+    setMenuOpen(false);
     settings.close();
     toolbar.selectById('select');
   }
@@ -205,6 +295,7 @@ window.addEventListener('keydown', (event) => {
 
 window.addEventListener('resize', () => {
   renderer.resize();
+  if (window.innerWidth > 900 && window.innerHeight > 600) setMenuOpen(false);
 });
 
 const loop = createLoop((dt) => {

@@ -39,7 +39,9 @@ export const ICONS = {
   arrowDown: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'),
   arrowLeft: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   arrowRight: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-  map: svg('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>')
+  map: svg('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>')
 };
 
 export function icon(name) {

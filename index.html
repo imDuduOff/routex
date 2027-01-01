@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ROUTEX</title>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
@@ -15,22 +15,28 @@
     <header id="topbar">
       <div id="topbar-main">
         <div class="brand">ROUTEX</div>
-        <div class="stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
-        <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
-        <div class="stat"><span class="label">RP</span><span id="stat-rp">0</span></div>
-        <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
-        <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
-        <div class="spacer"></div>
-        <div id="speed-controls">
-          <button data-speed="0" title="Pause" aria-label="Pause"><span class="icon" data-icon="pause"></span></button>
-          <button data-speed="1" class="active" title="Vitesse 1×" aria-label="Vitesse 1×"><span class="icon" data-icon="play"></span></button>
-          <button data-speed="2" title="Vitesse 2×" aria-label="Vitesse 2×"><span class="icon" data-icon="fast"></span></button>
-          <button data-speed="4" title="Vitesse 4×" aria-label="Vitesse 4×"><span class="icon" data-icon="fastPlus"></span></button>
+        <div class="stat primary-stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
+        <button id="btn-menu" title="Menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="topbar-content">
+          <span class="icon menu-open-icon" data-icon="menu"></span>
+          <span class="icon menu-close-icon" data-icon="close"></span>
+        </button>
+        <div id="topbar-content">
+          <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
+          <div class="stat"><span class="label">RP</span><span id="stat-rp">0</span></div>
+          <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
+          <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
+          <div class="spacer"></div>
+          <div id="speed-controls">
+            <button data-speed="0" title="Pause" aria-label="Pause"><span class="icon" data-icon="pause"></span></button>
+            <button data-speed="1" class="active" title="Vitesse 1×" aria-label="Vitesse 1×"><span class="icon" data-icon="play"></span></button>
+            <button data-speed="2" title="Vitesse 2×" aria-label="Vitesse 2×"><span class="icon" data-icon="fast"></span></button>
+            <button data-speed="4" title="Vitesse 4×" aria-label="Vitesse 4×"><span class="icon" data-icon="fastPlus"></span></button>
+          </div>
+          <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
+          <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
+          <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
+          <button id="btn-settings" title="Paramètres"><span class="icon" data-icon="settings"></span></button>
         </div>
-        <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
-        <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
-        <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
-        <button id="btn-settings" title="Paramètres"><span class="icon" data-icon="settings"></span></button>
       </div>
       <aside id="inspector" class="hidden"></aside>
     </header>
