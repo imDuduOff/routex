@@ -30,7 +30,12 @@ const machines = new Machines(world, parcels, progress, randomEvents);
 const camera = new Camera(canvas, world.grid.w, world.grid.h);
 const renderer = new Renderer(canvas);
 const hud = new Hud(economy, progress, parcels);
-const inspector = new Inspector(world, economy, progress, network, parcels);
+const inspector = new Inspector(world, economy, progress, network);
+const resizeObserver = new ResizeObserver(() => {
+  renderer.resize();
+  camera.clamp();
+});
+resizeObserver.observe(document.getElementById('viewport'));
 let currentTool = 'select';
 let routeSource = null;
 const toolbarElement = document.getElementById('toolbar');

@@ -11,21 +11,24 @@
 <body>
   <div id="app">
     <header id="topbar">
-      <div class="brand">ROUTEX</div>
-      <div class="stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
-      <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
-      <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
-      <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
-      <div class="spacer"></div>
-      <div id="speed-controls">
-        <button data-speed="0" title="Pause">II</button>
-        <button data-speed="1" class="active">1×</button>
-        <button data-speed="2">2×</button>
-        <button data-speed="4">4×</button>
+      <div id="topbar-main">
+        <div class="brand">ROUTEX</div>
+        <div class="stat"><span class="label">Solde</span><span id="stat-money">0 $</span></div>
+        <div class="stat"><span class="label">Livraisons</span><span id="stat-deliveries">0</span></div>
+        <div class="stat"><span class="label">Colis actifs</span><span id="stat-parcels">0</span></div>
+        <div class="stat objective"><span class="label">Objectif</span><span id="stat-objective">-</span></div>
+        <div class="spacer"></div>
+        <div id="speed-controls">
+          <button data-speed="0" title="Pause">II</button>
+          <button data-speed="1" class="active">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="4">4×</button>
+        </div>
+        <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
+        <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
+        <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
       </div>
-      <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
-      <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
-      <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
+      <aside id="inspector" class="hidden"></aside>
     </header>
     <div id="main">
       <div id="viewport">
@@ -41,7 +44,6 @@
         </div>
         <div id="notifications"></div>
       </div>
-      <aside id="inspector"></aside>
     </div>
   </div>
   <script type="module" src="src/main.js"></script>

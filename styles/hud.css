@@ -1,10 +1,14 @@
 #topbar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: block;
   padding: 8px 16px;
   background: #fffde7;
   border-bottom: 2px solid #444444;
+}
+
+#topbar-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .brand {

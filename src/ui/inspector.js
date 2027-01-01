@@ -28,12 +28,11 @@ function addRows(container, rows) {
 }
 
 export class Inspector {
-  constructor(world, economy, progress, network, parcels) {
+  constructor(world, economy, progress, network) {
     this.world = world;
     this.economy = economy;
     this.progress = progress;
     this.network = network;
-    this.parcels = parcels;
     this.root = document.getElementById('inspector');
     this.selection = null;
   }
@@ -47,24 +46,13 @@ export class Inspector {
   }
   render() {
     this.root.replaceChildren();
-    if (!this.selection) this.renderDefault();
-    else if (this.selection.type === 'entity') this.renderEntity(this.selection.entity);
+    if (!this.selection) {
+      this.root.classList.add('hidden');
+      return;
+    }
+    this.root.classList.remove('hidden');
+    if (this.selection.type === 'entity') this.renderEntity(this.selection.entity);
     else this.renderTile(this.selection.x, this.selection.y);
-  }
-  renderDefault() {
-    const stats = section('Statistiques');
-    const network = this.network.stats();
-    addRows(stats, [
-      ['Colis livrés', this.progress.stats.deliveries],
-      ['Gains totaux', `${Math.floor(this.progress.stats.earned)} $`],
-      ['Dépenses', `${Math.floor(this.economy.spent)} $`],
-      ['Colis actifs', this.parcels.active.length],
-      ['Routes', network.road],
-      ['Ponts', network.bridge],
-      ['Compacteurs', network.compactor],
-      ['Entretien / s', `${network.maintenance.toFixed(2)} $`]
-    ]);
-    this.root.appendChild(stats);
   }
   renderEntity(entity) {
     const block = section(`${KIND_LABELS[entity.kind]} #${entity.id}`);

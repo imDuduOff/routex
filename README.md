@@ -31,6 +31,7 @@ puis ouvrez http://localhost:8000 dans un navigateur.
 - Molette : zoom.
 - Échap : revenir à l'outil Sélection et fermer les menus.
 - Les boutons bleus en bas à gauche ouvrent les menus Structures et Recherche.
+- La sélection et ses actions s'affichent dans la top bar, sans sidebar.
 - Les quêtes sont affichées sur un post-it flottant en haut à gauche.
 - Boutons de vitesse dans la barre supérieure : pause, 1×, 2×, 4×.
 
