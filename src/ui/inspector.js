@@ -1,4 +1,17 @@
-import { MAINTENANCE, STRUCT, upgradeCost, rateForLevel, RECEIVER_MAX_LEVEL } from '../data/definitions.js';
+import {
+  MAINTENANCE,
+  STRUCT,
+  upgradeCost,
+  rateForLevel,
+  RECEIVER_MAX_LEVEL,
+  PROVIDER_MAX_LEVEL,
+  providerIntervalForLevel,
+  providerBufferForLevel,
+  providerUpgradeCost,
+  ROAD_UPGRADE_COST,
+  BRIDGE_UPGRADE_COST,
+  ROAD_LEVEL2_SPEED
+} from '../data/definitions.js';
 import { emit } from '../core/events.js';
 
 const KIND_LABELS = { provider: 'Fournisseur', receiver: 'Récepteur', compactor: 'Compacteur' };
@@ -57,10 +70,26 @@ export class Inspector {
   renderEntity(entity) {
     const block = section(`${KIND_LABELS[entity.kind]} #${entity.id}`);
     if (entity.kind === 'provider') {
+      const level = entity.level || 1;
       addRows(block, [
+        ['Niveau', level],
         ['Produits', entity.produced],
-        ['Tampon', entity.buffer.length]
+        ['Tampon', `${entity.buffer.length} / ${providerBufferForLevel(level)}`],
+        ['Production', `${providerIntervalForLevel(level)} s / colis`]
       ]);
+      const maxed = level >= PROVIDER_MAX_LEVEL;
+      const btn = document.createElement('button');
+      btn.className = 'action-button';
+      btn.textContent = maxed ? 'Niveau maximal' : `Améliorer → niveau ${level + 1} (${providerUpgradeCost(level)} $)`;
+      btn.disabled = maxed || !this.progress.isResearched('upgrades');
+      btn.addEventListener('click', () => this.upgradeProvider(entity));
+      block.appendChild(btn);
+      if (!this.progress.isResearched('upgrades')) {
+        const hint = document.createElement('p');
+        hint.className = 'hint';
+        hint.textContent = 'Technologie « Rénovation » requise.';
+        block.appendChild(hint);
+      }
     } else if (entity.kind === 'receiver') {
       addRows(block, [
         ['Niveau', entity.level],
@@ -91,6 +120,27 @@ export class Inspector {
     }
     this.root.appendChild(block);
   }
+  upgradeProvider(entity) {
+    if (!this.progress.isResearched('upgrades')) {
+      emit('notification', { text: 'Technologie « Rénovation » requise.' });
+      return;
+    }
+    const level = entity.level || 1;
+    if (level >= PROVIDER_MAX_LEVEL) return;
+    const cost = providerUpgradeCost(level);
+    if (!this.economy.canAfford(cost)) {
+      emit('notification', { text: 'Fonds insuffisants.' });
+      emit('sound', { name: 'error' });
+      return;
+    }
+    this.economy.charge(cost);
+    entity.level = level + 1;
+    emit('notification', {
+      text: `Fournisseur #${entity.id} niveau ${entity.level} : ${providerIntervalForLevel(entity.level)} s / colis, tampon ${providerBufferForLevel(entity.level)}.`
+    });
+    emit('sound', { name: 'upgrade' });
+    this.render();
+  }
   upgradeReceiver(entity) {
     if (!this.progress.isResearched('upgrades')) {
       emit('notification', { text: 'Technologie « Rénovation » requise.' });
@@ -100,22 +150,38 @@ export class Inspector {
     const cost = upgradeCost(entity.level);
     if (!this.economy.canAfford(cost)) {
       emit('notification', { text: 'Fonds insuffisants.' });
+      emit('sound', { name: 'error' });
       return;
     }
     this.economy.charge(cost);
     entity.level++;
     entity.rate = rateForLevel(entity.level);
     emit('notification', { text: `Récepteur #${entity.id} amélioré (débit ${entity.rate} colis/s).` });
+    emit('sound', { name: 'upgrade' });
     this.render();
   }
   renderTile(x, y) {
     const code = this.world.grid.structureAt(x, y);
     const isBridge = code === STRUCT.BRIDGE;
+    const level = this.world.grid.roadLevelAt(x, y) || 1;
     const block = section(isBridge ? 'Pont' : 'Route');
     addRows(block, [
       ['Position', `(${x}, ${y})`],
+      ['Niveau', level],
+      ['Vitesse', level >= 2 ? `×${ROAD_LEVEL2_SPEED}` : '×1'],
       ['Entretien / s', `${MAINTENANCE[isBridge ? 'bridge' : 'road'].toFixed(2)} $`]
     ]);
+    if (level < 2) {
+      const cost = isBridge ? BRIDGE_UPGRADE_COST : ROAD_UPGRADE_COST;
+      const upgradeBtn = document.createElement('button');
+      upgradeBtn.className = 'action-button';
+      upgradeBtn.textContent = `Améliorer niveau 2 (${cost} $)`;
+      upgradeBtn.addEventListener('click', () => {
+        this.network.upgradeRoad(x, y);
+        this.render();
+      });
+      block.appendChild(upgradeBtn);
+    }
     const btn = document.createElement('button');
     btn.className = 'action-button danger';
     btn.textContent = 'Supprimer';

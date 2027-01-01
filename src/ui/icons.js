@@ -19,7 +19,10 @@ export const ICONS = {
   save: svg('<path d="M5 3h12l2 2v16H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'),
   load: svg('<path d="M3 7h7l2 2h9v11H3z"/><path d="M12 11v6m-3-3l3 3 3-3"/>'),
   grid: svg('<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16"/>'),
-  quest: svg('<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>')
+  quest: svg('<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  sound: svg('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9c2 2 2 4 0 6M18 6c4 4 4 8 0 12"/>'),
+  dark: svg('<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>')
 };
 
 export function icon(name) {

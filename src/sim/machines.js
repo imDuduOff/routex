@@ -1,4 +1,4 @@
-import { PROVIDER_INTERVAL, PROVIDER_BUFFER, COMPACTOR } from '../data/definitions.js';
+import { COMPACTOR, providerIntervalForLevel, providerBufferForLevel } from '../data/definitions.js';
 import { createRng } from '../core/rng.js';
 
 export class Machines {
@@ -26,7 +26,7 @@ export class Machines {
         provider.launchCooldown = 0;
       }
       if (provider.cooldown <= 0) {
-        provider.cooldown = PROVIDER_INTERVAL;
+        provider.cooldown = providerIntervalForLevel(provider.level || 1);
         this.trySpawn(provider);
       }
       if (provider.buffer.length > 0 && provider.launchCooldown <= 0 && provider.buffer[0].state === 'buffered') {
@@ -35,7 +35,7 @@ export class Machines {
     }
   }
   trySpawn(provider) {
-    if (provider.buffer.length >= PROVIDER_BUFFER) return;
+    if (provider.buffer.length >= providerBufferForLevel(provider.level || 1)) return;
     const candidates = [...this.world.receivers.values()];
     if (candidates.length === 0) return;
     const destination = candidates[this.rng.int(candidates.length)];

@@ -27,6 +27,7 @@
         <label class="grid-toggle"><span class="icon" data-icon="grid"></span><input type="checkbox" id="toggle-grid" checked> Grille</label>
         <button id="btn-save"><span class="icon" data-icon="save"></span><span>Sauvegarder</span></button>
         <button id="btn-load"><span class="icon" data-icon="load"></span><span>Charger</span></button>
+        <button id="btn-settings" title="Paramètres"><span class="icon" data-icon="settings"></span></button>
       </div>
       <aside id="inspector" class="hidden"></aside>
     </header>
@@ -44,6 +45,14 @@
         </div>
         <div id="notifications"></div>
       </div>
+    </div>
+    <div id="settings-page" class="hidden">
+      <section class="settings-card">
+        <h2>Paramètres</h2>
+        <label><span class="icon" data-icon="sound"></span><span>Sons</span><input type="checkbox" id="toggle-sound" checked></label>
+        <label><span class="icon" data-icon="dark"></span><span>Mode sombre</span><input type="checkbox" id="toggle-dark"></label>
+        <button id="btn-settings-close">Fermer</button>
+      </section>
     </div>
   </div>
   <script type="module" src="src/main.js"></script>

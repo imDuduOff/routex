@@ -34,6 +34,10 @@ export const PARCEL_TYPES = {
 
 export const PROVIDER_INTERVAL = 6;
 export const PROVIDER_BUFFER = 4;
+export const PROVIDER_MAX_LEVEL = 5;
+export const ROAD_LEVEL2_SPEED = 1.6;
+export const ROAD_UPGRADE_COST = 25;
+export const BRIDGE_UPGRADE_COST = 40;
 export const RECEIVER_BASE_RATE = 1;
 export const RECEIVER_RATE_PER_LEVEL = 1;
 export const RECEIVER_MAX_LEVEL = 5;
@@ -48,9 +52,21 @@ export function rateForLevel(level) {
   return RECEIVER_BASE_RATE + (level - 1) * RECEIVER_RATE_PER_LEVEL;
 }
 
+export function providerIntervalForLevel(level) {
+  return Math.max(2, PROVIDER_INTERVAL - (level - 1));
+}
+
+export function providerBufferForLevel(level) {
+  return PROVIDER_BUFFER + (level - 1) * 2;
+}
+
+export function providerUpgradeCost(level) {
+  return 100 + level * 50;
+}
+
 export const TECHS = [
   { id: 'bridges', name: 'Ponts', cost: 100, requires: { deliveries: 0 }, description: 'Construire des ponts sur les rivières.' },
-  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer le débit des récepteurs.' },
+  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer les fournisseurs, récepteurs et routes.' },
   { id: 'compaction', name: 'Compactage', cost: 180, requires: { deliveries: 10 }, description: 'Regrouper les colis dans des machines de compactage.' },
   { id: 'express', name: 'Colis express', cost: 150, requires: { deliveries: 20 }, description: 'Les fournisseurs émettent des colis express rapides et chers.' },
   { id: 'fragile', name: 'Colis fragiles', cost: 150, requires: { deliveries: 35 }, description: 'Des colis fragiles lents mais à forte valeur.' }

@@ -90,3 +90,87 @@ h2 {
   color: #555555;
   margin-bottom: 8px;
 }
+
+#settings-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+}
+
+.settings-card {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #fffde7;
+  color: #222222;
+  border: 2px solid #444444;
+  border-radius: 12px;
+}
+
+.settings-card label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-card input {
+  margin-left: auto;
+}
+
+body.dark {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+body.dark #app,
+body.dark #viewport {
+  background: #121212;
+}
+
+body.dark #topbar,
+body.dark #toolbar,
+body.dark .settings-card {
+  background: #1e1e1e;
+  color: #e0e0e0;
+  border-color: #555555;
+}
+
+body.dark button:not(.quick-button) {
+  background: #262626;
+  color: #e0e0e0;
+  border-color: #555555;
+}
+
+body.dark button:not(.quick-button):hover {
+  background: #333333;
+}
+
+body.dark .tool-button.active,
+body.dark #speed-controls button.active {
+  background: #0d3b4f;
+  color: #e0e0e0;
+  border-color: #29b6f6;
+}
+
+body.dark .stat .label,
+body.dark .hint,
+body.dark .tech-button .tech-cost,
+body.dark .tool-button .cost {
+  color: #aaaaaa;
+}
+
+body.dark .notification {
+  background: #262626;
+  color: #ff8a80;
+  border-color: #ff8a80;
+}
+
+body.dark #inspector {
+  border-color: #555555;
+}

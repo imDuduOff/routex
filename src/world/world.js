@@ -29,6 +29,7 @@ export class World {
       kind: 'provider',
       x,
       y,
+      level: 1,
       buffer: [],
       produced: 0,
       cooldown: 2 + Math.random() * 3,
@@ -111,6 +112,7 @@ export class World {
     this.occupancy = new Map();
     this.nextId = data.nextId;
     for (const provider of data.providers) {
+      provider.level = provider.level || 1;
       provider.buffer = [];
       this.providers.set(provider.id, provider);
       this.occupancy.set(this.key(provider.x, provider.y), provider);

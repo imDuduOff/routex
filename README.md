@@ -33,6 +33,8 @@ puis ouvrez http://localhost:8000 dans un navigateur.
 - Les boutons bleus en bas à gauche ouvrent les menus Structures et Recherche.
 - La sélection et ses actions s'affichent dans la top bar, sans sidebar.
 - Les quêtes sont affichées sur un post-it flottant en haut à gauche.
+- La page Paramètres (icône engrenage) permet de couper les sons et d'activer le mode sombre.
+- Les routes et ponts peuvent être améliorés au niveau 2 pour une vitesse ×1,6 ; les fournisseurs et récepteurs sont aussi améliorables avec la technologie Rénovation.
 - Boutons de vitesse dans la barre supérieure : pause, 1×, 2×, 4×.
 
 Les sauvegardes sont stockées dans IndexedDB (boutons Sauvegarder / Charger, plus une sauvegarde automatique régulière). Les préférences d'affichage sont dans LocalStorage.

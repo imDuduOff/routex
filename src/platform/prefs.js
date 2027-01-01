@@ -15,3 +15,9 @@ export function savePrefs(prefs) {
     return;
   }
 }
+
+export function updatePrefs(patch) {
+  const prefs = { ...loadPrefs(), ...patch };
+  savePrefs(prefs);
+  return prefs;
+}

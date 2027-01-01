@@ -26,6 +26,7 @@ export class Progress {
     }
     this.researched.add(tech.id);
     emit('notification', { text: `Technologie débloquée : ${tech.name}.` });
+    emit('sound', { name: 'research' });
     emit('techsChanged');
     return true;
   }
@@ -43,6 +44,7 @@ export class Progress {
       this.objectiveIndex++;
       this.economy.refund(objective.reward);
       emit('notification', { text: `Objectif atteint : ${objective.text}. Récompense : ${objective.reward} $.` });
+      emit('sound', { name: 'quest' });
       emit('objective');
     }
   }

@@ -20,8 +20,14 @@ export class Renderer {
   draw(world, parcels, camera, ui) {
     const ctx = this.ctx;
     this.px = 1 / camera.zoom;
+    this.dark = document.body.classList.contains('dark');
+    this.background = this.dark ? '#121212' : '#ffffcc';
+    this.gridColor = this.dark ? '#333333' : '#e0e0d0';
+    this.roadColor = this.dark ? '#888888' : '#9e9e9e';
+    this.entityColor = this.dark ? '#e0e0e0' : '#222222';
+    this.riverColor = this.dark ? '#4fc3f7' : '#29b6f6';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#ffffcc';
+    ctx.fillStyle = this.background;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     if (this.showGrid) this.drawDecorGrid(camera);
     const z = camera.zoom * this.dpr;
@@ -61,7 +67,7 @@ export class Renderer {
     const spacing = 64 * this.dpr;
     const offsetX = ((-camera.x * camera.zoom * this.dpr) % spacing + spacing) % spacing;
     const offsetY = ((-camera.y * camera.zoom * this.dpr) % spacing + spacing) % spacing;
-    ctx.strokeStyle = '#e0e0d0';
+    ctx.strokeStyle = this.gridColor;
     ctx.lineWidth = this.dpr;
     ctx.beginPath();
     for (let x = offsetX; x < this.canvas.width; x += spacing) {
@@ -89,14 +95,14 @@ export class Renderer {
           if (grid.isRiver(x + dx, y + dy)) connected = true;
         }
         if (!connected) {
-          ctx.fillStyle = '#29b6f6';
+          ctx.fillStyle = this.riverColor;
           ctx.beginPath();
           ctx.arc(cx, cy, 4 * this.px, 0, Math.PI * 2);
           ctx.fill();
         }
         for (const [dx, dy] of [[1, 0], [0, 1]]) {
           if (!grid.isRiver(x + dx, y + dy)) continue;
-          this.line(cx, cy, cx + dx * 0.5, cy + dy * 0.5, '#29b6f6', width);
+          this.line(cx, cy, cx + dx * 0.5, cy + dy * 0.5, this.riverColor, width);
         }
       }
     }
@@ -110,12 +116,15 @@ export class Renderer {
         const index = grid.idx(x, y);
         const code = grid.structure[index];
         if (code === STRUCT.ROAD || code === STRUCT.BRIDGE) {
+          const level = grid.roadLevelAt(x, y) || 1;
+          const color = code === STRUCT.ROAD && level >= 2 ? this.riverColor : this.roadColor;
+          const width = (level >= 2 ? 5 : 4) * this.px;
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             const nx = x + dx;
             const ny = y + dy;
             if (!grid.inside(nx, ny)) continue;
             if (grid.structure[grid.idx(nx, ny)] === STRUCT.NONE) continue;
-            this.line(x + 0.5, y + 0.5, nx + 0.5, ny + 0.5, '#9e9e9e', 4 * this.px);
+            this.line(x + 0.5, y + 0.5, nx + 0.5, ny + 0.5, color, width);
           }
         }
         if (code === STRUCT.BRIDGE) {
@@ -134,9 +143,9 @@ export class Renderer {
       const selected = ui.selection && ui.selection.type === 'entity' && ui.selection.entity.id === provider.id;
       const cx = provider.x + 0.5;
       const cy = provider.y + 0.5;
-      ctx.fillStyle = '#ffffcc';
+      ctx.fillStyle = this.background;
       ctx.fillRect(cx - providerSize / 2, cy - providerSize / 2, providerSize, providerSize);
-      ctx.strokeStyle = selected ? '#29b6f6' : '#222222';
+      ctx.strokeStyle = selected ? this.riverColor : this.entityColor;
       ctx.lineWidth = 2 * this.px;
       ctx.strokeRect(cx - providerSize / 2, cy - providerSize / 2, providerSize, providerSize);
     }
@@ -149,21 +158,21 @@ export class Renderer {
       const bottom = cy + receiverSize / 2;
       const left = cx - receiverSize / 2;
       const right = cx + receiverSize / 2;
-      ctx.fillStyle = '#ffffcc';
+      ctx.fillStyle = this.background;
       ctx.beginPath();
       ctx.moveTo(cx, top);
       ctx.lineTo(right, bottom);
       ctx.lineTo(left, bottom);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = selected ? '#29b6f6' : '#222222';
+      ctx.strokeStyle = selected ? this.riverColor : this.entityColor;
       ctx.lineWidth = 2 * this.px;
       ctx.stroke();
       const count = Math.min(receiver.queue.length, 6);
       for (let index = 0; index < count; index++) {
         const parcel = receiver.queue[index];
         const type = PARCEL_TYPES[parcel.type];
-        ctx.fillStyle = parcel.compacted ? '#475569' : type ? type.color : '#475569';
+        ctx.fillStyle = parcel.compacted ? (this.dark ? '#b0bec5' : '#475569') : type ? (this.dark && parcel.type === 'standard' ? '#e0e0e0' : type.color) : '#475569';
         const dot = 3 * this.px;
         const startX = cx - ((count - 1) * 6 * this.px) / 2;
         ctx.fillRect(startX + index * 6 * this.px, top - 8 * this.px, dot, dot);
@@ -173,11 +182,11 @@ export class Renderer {
     for (const compactor of world.compactors.values()) {
       const cx = compactor.x + 0.5;
       const cy = compactor.y + 0.5;
-      ctx.strokeStyle = '#555555';
+      ctx.strokeStyle = this.dark ? '#aaaaaa' : '#555555';
       ctx.lineWidth = 2 * this.px;
       ctx.strokeRect(cx - compactorSize / 2, cy - compactorSize / 2, compactorSize, compactorSize);
       if (compactor.queue.length > 0) {
-        ctx.fillStyle = '#555555';
+        ctx.fillStyle = this.dark ? '#aaaaaa' : '#555555';
         const dot = 6 * this.px;
         ctx.fillRect(cx - dot / 2, cy - dot / 2, dot, dot);
       }
@@ -190,12 +199,12 @@ export class Renderer {
       const cx = parcel.x + 0.5;
       const cy = parcel.y + 0.5;
       if (parcel.compacted) {
-        ctx.fillStyle = '#475569';
+        ctx.fillStyle = this.dark ? '#b0bec5' : '#475569';
         const size = 8 * this.px;
         ctx.fillRect(cx - size / 2, cy - size / 2, size, size);
       } else {
         const type = PARCEL_TYPES[parcel.type];
-        ctx.fillStyle = type ? type.color : '#475569';
+        ctx.fillStyle = this.dark && parcel.type === 'standard' ? '#e0e0e0' : type ? type.color : '#475569';
         ctx.beginPath();
         ctx.arc(cx, cy, 4 * this.px, 0, Math.PI * 2);
         ctx.fill();

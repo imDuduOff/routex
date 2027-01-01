@@ -8,6 +8,7 @@ import { Network } from './sim/network.js';
 import { Parcels } from './sim/parcels.js';
 import { Machines } from './sim/machines.js';
 import { Pathfinder } from './platform/worker-client.js';
+import { AudioManager } from './platform/audio.js';
 import { saveGame, loadGame } from './platform/storage.js';
 import { loadPrefs, savePrefs } from './platform/prefs.js';
 import { Camera } from './render/camera.js';
@@ -15,6 +16,7 @@ import { Renderer } from './render/renderer.js';
 import { Hud } from './ui/hud.js';
 import { Toolbar } from './ui/toolbar.js';
 import { Inspector } from './ui/inspector.js';
+import { Settings } from './ui/settings.js';
 import { icon } from './ui/icons.js';
 import { STRUCT } from './data/definitions.js';
 
@@ -23,6 +25,7 @@ const world = World.generate();
 const economy = new Economy(500);
 const progress = new Progress(economy);
 const pathfinder = new Pathfinder();
+const audio = new AudioManager();
 const parcels = new Parcels(world, economy, pathfinder, progress);
 const randomEvents = new RandomEvents();
 const network = new Network(world, economy, progress);
@@ -36,6 +39,7 @@ const resizeObserver = new ResizeObserver(() => {
   camera.clamp();
 });
 resizeObserver.observe(document.getElementById('viewport'));
+const settings = new Settings(audio);
 let currentTool = 'select';
 let routeSource = null;
 const toolbarElement = document.getElementById('toolbar');
@@ -171,6 +175,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     routeSource = null;
     closeQuickMenu();
+    settings.close();
     toolbar.selectById('select');
   }
 });

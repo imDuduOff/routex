@@ -1,4 +1,4 @@
-import { STRUCT, COSTS, MAINTENANCE } from '../data/definitions.js';
+import { STRUCT, COSTS, MAINTENANCE, ROAD_UPGRADE_COST, BRIDGE_UPGRADE_COST, ROAD_LEVEL2_SPEED } from '../data/definitions.js';
 import { emit } from '../core/events.js';
 import { findPathJS } from './pathfinding.js';
 
@@ -69,6 +69,7 @@ export class Network {
     else if (kind === 'receiver') this.world.addReceiver(x, y);
     else this.world.addCompactor(x, y);
     emit('notification', { text: `${ENTITY_LABELS[kind]} construit en (${x}, ${y}).` });
+    emit('sound', { name: 'build' });
     return true;
   }
   planRoute(from, to) {
@@ -105,6 +106,7 @@ export class Network {
       emit('notification', {
         text: canBridge ? 'Aucun itinéraire possible entre ces deux points.' : 'Aucun contournement possible sans la technologie « Ponts ».'
       });
+      emit('sound', { name: 'error' });
       return null;
     }
     if (plan.cost === 0) {
@@ -113,6 +115,7 @@ export class Network {
     }
     if (!this.economy.canAfford(plan.cost)) {
       emit('notification', { text: `Route trop chère : ${plan.cost} $ pour ${plan.distance} cases.` });
+      emit('sound', { name: 'error' });
       return null;
     }
     this.economy.charge(plan.cost);
@@ -127,7 +130,30 @@ export class Network {
     emit('notification', {
       text: `Route construite : ${plan.distance} cases, ${plan.roadCells} routes et ${plan.bridgeCells} ponts pour ${plan.cost} $.`
     });
+    emit('sound', { name: 'build' });
     return plan;
+  }
+  upgradeRoad(x, y) {
+    const grid = this.world.grid;
+    const code = grid.structureAt(x, y);
+    if (code !== STRUCT.ROAD && code !== STRUCT.BRIDGE) return false;
+    const level = grid.roadLevelAt(x, y) || 1;
+    if (level >= 2) {
+      emit('notification', { text: 'Cette route est déjà au niveau 2.' });
+      return false;
+    }
+    const cost = code === STRUCT.BRIDGE ? BRIDGE_UPGRADE_COST : ROAD_UPGRADE_COST;
+    if (!this.economy.canAfford(cost)) {
+      emit('notification', { text: `Fonds insuffisants pour améliorer cette route (${cost} $).` });
+      emit('sound', { name: 'error' });
+      return false;
+    }
+    this.economy.charge(cost);
+    grid.setRoadLevel(x, y, 2);
+    this.world.version++;
+    emit('notification', { text: `Route niveau 2 : vitesse ×${ROAD_LEVEL2_SPEED}.` });
+    emit('sound', { name: 'upgrade' });
+    return true;
   }
   remove(x, y) {
     const grid = this.world.grid;
@@ -146,6 +172,7 @@ export class Network {
       emit('entityRemoved', { entity });
       this.economy.refund(Math.floor(COSTS[entity.kind] * 0.5));
       emit('notification', { text: `${ENTITY_LABELS[entity.kind]} #${entity.id} supprimé.` });
+      emit('sound', { name: 'delete' });
       return true;
     }
     return false;

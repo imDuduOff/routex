@@ -1,4 +1,4 @@
-import { PARCEL_TYPES, PARCEL_SPEED } from '../data/definitions.js';
+import { PARCEL_TYPES, PARCEL_SPEED, ROAD_LEVEL2_SPEED } from '../data/definitions.js';
 import { emit, on } from '../core/events.js';
 
 export class Parcels {
@@ -131,7 +131,10 @@ export class Parcels {
       return;
     }
     const speed = parcel.compacted ? 0.75 : PARCEL_TYPES[parcel.type].speed;
-    parcel.t += dt * PARCEL_SPEED * speed;
+    const cell = parcel.path[parcel.seg];
+    const roadLevel = this.world.grid.roadLevelAt(cell.x, cell.y) || 1;
+    const roadMultiplier = roadLevel >= 2 ? ROAD_LEVEL2_SPEED : 1;
+    parcel.t += dt * PARCEL_SPEED * speed * roadMultiplier;
     while (parcel.t >= 1) {
       parcel.t -= 1;
       parcel.seg++;
@@ -189,6 +192,7 @@ export class Parcels {
     this.progress.onDelivery(count, parcel.value);
     this.removeActive(parcel);
     emit('delivered', { parcel, receiver });
+    emit('sound', { name: 'delivery' });
   }
   reroute(parcel) {
     const current = parcel.path && parcel.path[parcel.seg] ? parcel.path[parcel.seg] : { x: Math.round(parcel.x), y: Math.round(parcel.y) };
