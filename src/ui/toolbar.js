@@ -58,7 +58,10 @@ export class Toolbar {
       name.textContent = tech.name;
       const cost = document.createElement('span');
       cost.className = 'tech-cost';
-      cost.textContent = `${tech.cost} $ · ${tech.requires.deliveries} livraisons`;
+      const requirements = [];
+      if (tech.requires.deliveries) requirements.push(`${tech.requires.deliveries} livraisons`);
+      if (tech.points) requirements.push(`${tech.points} RP`);
+      cost.textContent = `${tech.cost} $ · ${requirements.join(' · ')}`;
       btn.appendChild(iconEl);
       btn.appendChild(name);
       btn.appendChild(cost);

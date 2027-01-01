@@ -134,7 +134,7 @@ export class Parcels {
     const cell = parcel.path[parcel.seg];
     const roadLevel = this.world.grid.roadLevelAt(cell.x, cell.y) || 1;
     const roadMultiplier = roadLevel >= 2 ? ROAD_LEVEL2_SPEED : 1;
-    parcel.t += dt * PARCEL_SPEED * speed * roadMultiplier;
+    parcel.t += dt * PARCEL_SPEED * speed * roadMultiplier * this.progress.speedMultiplier();
     while (parcel.t >= 1) {
       parcel.t -= 1;
       parcel.seg++;
@@ -249,9 +249,10 @@ export class Parcels {
     const count = parcel.compacted ? parcel.contents.length : 1;
     receiver.delivered += 1;
     receiver.parcels += count;
-    receiver.earned += parcel.value;
-    this.economy.income(parcel.value);
-    this.progress.onDelivery(count, parcel.value);
+    const value = Math.round(parcel.value * this.progress.valueMultiplier());
+    receiver.earned += value;
+    this.economy.income(value);
+    this.progress.onDelivery(count, value);
     this.removeActive(parcel);
     emit('delivered', { parcel, receiver });
     emit('sound', { name: 'delivery' });

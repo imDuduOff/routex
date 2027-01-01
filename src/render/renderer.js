@@ -1,5 +1,28 @@
 import { STRUCT, PARCEL_TYPES } from '../data/definitions.js';
 
+const THEMES = {
+  light: {
+    background: '#fffbfe',
+    grid: '#e7e0ec',
+    road: '#79747e',
+    entity: '#1c1b1f',
+    primary: '#0061a4',
+    primaryContainer: '#d6e3ff',
+    surfaceContainer: '#f3edf7',
+    bridge: '#7a5900'
+  },
+  dark: {
+    background: '#141218',
+    grid: '#38343e',
+    road: '#938f99',
+    entity: '#e6e0e9',
+    primary: '#a8c7fa',
+    primaryContainer: '#0a305f',
+    surfaceContainer: '#211f26',
+    bridge: '#e7c36a'
+  }
+};
+
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -21,11 +44,15 @@ export class Renderer {
     const ctx = this.ctx;
     this.px = 1 / camera.zoom;
     this.dark = document.body.classList.contains('dark');
-    this.background = this.dark ? '#121212' : '#ffffcc';
-    this.gridColor = this.dark ? '#333333' : '#e0e0d0';
-    this.roadColor = this.dark ? '#888888' : '#9e9e9e';
-    this.entityColor = this.dark ? '#e0e0e0' : '#222222';
-    this.riverColor = this.dark ? '#4fc3f7' : '#29b6f6';
+    this.theme = THEMES[this.dark ? 'dark' : 'light'];
+    this.background = this.theme.background;
+    this.gridColor = this.theme.grid;
+    this.roadColor = this.theme.road;
+    this.entityColor = this.theme.entity;
+    this.riverColor = this.theme.primary;
+    this.primaryContainer = this.theme.primaryContainer;
+    this.surfaceContainer = this.theme.surfaceContainer;
+    this.bridgeColor = this.theme.bridge;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = this.background;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
@@ -152,8 +179,8 @@ export class Renderer {
         }
         if (code === STRUCT.BRIDGE) {
           const verticalRiver = grid.isRiver(x, y - 1) || grid.isRiver(x, y + 1);
-          if (verticalRiver) this.line(x + 0.18, y + 0.5, x + 0.82, y + 0.5, '#a0522d', 6 * this.px);
-          else this.line(x + 0.5, y + 0.18, x + 0.5, y + 0.82, '#a0522d', 6 * this.px);
+          if (verticalRiver) this.line(x + 0.18, y + 0.5, x + 0.82, y + 0.5, this.bridgeColor, 6 * this.px);
+          else this.line(x + 0.5, y + 0.18, x + 0.5, y + 0.82, this.bridgeColor, 6 * this.px);
         }
         if (grid.closed.has(index)) {
           this.line(x + 0.2, y + 0.2, x + 0.8, y + 0.8, '#e53935', 2 * this.px);
@@ -172,7 +199,7 @@ export class Renderer {
         providerSize,
         providerSize,
         6 * this.px,
-        this.background,
+        selected ? this.primaryContainer : this.surfaceContainer,
         selected ? this.riverColor : this.entityColor,
         2 * this.px
       );
@@ -186,7 +213,7 @@ export class Renderer {
       const bottom = cy + receiverSize / 2;
       const left = cx - receiverSize / 2;
       const right = cx + receiverSize / 2;
-      ctx.fillStyle = this.background;
+      ctx.fillStyle = selected ? this.primaryContainer : this.surfaceContainer;
       ctx.beginPath();
       ctx.moveTo(cx, top);
       ctx.lineTo(right, bottom);
@@ -216,12 +243,12 @@ export class Renderer {
         compactorSize,
         compactorSize,
         5 * this.px,
-        this.background,
-        this.dark ? '#aaaaaa' : '#555555',
+        this.surfaceContainer,
+        this.entityColor,
         2 * this.px
       );
       if (compactor.queue.length > 0) {
-        ctx.fillStyle = this.dark ? '#aaaaaa' : '#555555';
+        ctx.fillStyle = this.entityColor;
         const dot = 6 * this.px;
         ctx.fillRect(cx - dot / 2, cy - dot / 2, dot, dot);
       }
@@ -230,9 +257,9 @@ export class Renderer {
       const cx = building.x + 0.5;
       const cy = building.y + 0.5;
       const size = 24 * this.px;
-      const color = this.dark ? '#b0bec5' : '#555555';
+      const color = this.entityColor;
       if (building.kind === 'warehouse') {
-        this.roundedRect(cx - size / 2, cy - size / 2, size, size, 5 * this.px, this.background, color, 2 * this.px);
+        this.roundedRect(cx - size / 2, cy - size / 2, size, size, 5 * this.px, this.surfaceContainer, color, 2 * this.px);
         this.line(cx - size * 0.3, cy - size * 0.1, cx + size * 0.3, cy - size * 0.1, color, 2 * this.px);
       } else if (building.kind === 'sorter') {
         ctx.strokeStyle = this.riverColor;
@@ -245,7 +272,7 @@ export class Renderer {
         ctx.closePath();
         ctx.stroke();
       } else if (building.kind === 'factory') {
-        this.roundedRect(cx - size / 2, cy - size / 2, size, size, 5 * this.px, this.background, color, 2 * this.px);
+        this.roundedRect(cx - size / 2, cy - size / 2, size, size, 5 * this.px, this.surfaceContainer, color, 2 * this.px);
         this.line(cx + size * 0.2, cy - size / 2, cx + size * 0.2, cy - size * 0.8, color, 3 * this.px);
       } else if (building.kind === 'depot') {
         ctx.strokeStyle = color;
@@ -273,12 +300,12 @@ export class Renderer {
       const cx = parcel.x + 0.5;
       const cy = parcel.y + 0.5;
       if (parcel.compacted) {
-        ctx.fillStyle = this.dark ? '#b0bec5' : '#475569';
+        ctx.fillStyle = this.entityColor;
         const size = 8 * this.px;
         ctx.fillRect(cx - size / 2, cy - size / 2, size, size);
       } else {
         const type = PARCEL_TYPES[parcel.type];
-        ctx.fillStyle = this.dark && parcel.type === 'standard' ? '#e0e0e0' : type ? type.color : '#475569';
+        ctx.fillStyle = parcel.type === 'standard' ? this.entityColor : type ? type.color : this.entityColor;
         ctx.beginPath();
         ctx.arc(cx, cy, 4 * this.px, 0, Math.PI * 2);
         ctx.fill();

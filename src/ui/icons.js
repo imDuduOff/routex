@@ -30,7 +30,11 @@ export const ICONS = {
   pause: svg('<path d="M8 5v14M16 5v14" stroke-width="2.5"/>'),
   play: svg('<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>'),
   fast: svg('<path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor" stroke="none"/>'),
-  fastPlus: svg('<path d="M3 5l7 7-7 7zM11 5l7 7-7 7z" fill="currentColor" stroke="none"/><path d="M19 4v4M17 6h4"/>')
+  fastPlus: svg('<path d="M3 5l7 7-7 7zM11 5l7 7-7 7z" fill="currentColor" stroke="none"/><path d="M19 4v4M17 6h4"/>'),
+  navigation: svg('<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 2 2-5z"/>'),
+  logistics: svg('<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'),
+  industry: svg('<path d="M3 21V10l6 3V10l6 3V7h6v14z"/><path d="M7 17h2m4 0h2m4 0h2"/>'),
+  automation: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2"/>')
 };
 
 export function icon(name) {

@@ -8,6 +8,7 @@ export class Hud {
     this.parcels = parcels;
     this.moneyEl = document.getElementById('stat-money');
     this.deliveriesEl = document.getElementById('stat-deliveries');
+    this.rpEl = document.getElementById('stat-rp');
     this.parcelsEl = document.getElementById('stat-parcels');
     this.objectiveEl = document.getElementById('stat-objective');
     this.questEl = document.getElementById('quest-text');
@@ -18,6 +19,7 @@ export class Hud {
     this.moneyEl.textContent = `${Math.floor(this.economy.money)} $`;
     this.moneyEl.classList.toggle('negative', this.economy.money < 0);
     this.deliveriesEl.textContent = String(this.progress.stats.deliveries);
+    this.rpEl.textContent = String(this.progress.researchPoints);
     this.parcelsEl.textContent = String(this.parcels.active.length);
     const objective = this.progress.currentObjective();
     if (!objective) {

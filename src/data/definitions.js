@@ -99,7 +99,11 @@ export const TECHS = [
   { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer les bâtiments, fournisseurs, récepteurs et routes.' },
   { id: 'compaction', name: 'Compactage', cost: 180, requires: { deliveries: 10 }, description: 'Compactage, tri et transformation des colis.' },
   { id: 'express', name: 'Colis express', cost: 150, requires: { deliveries: 20 }, description: 'Les fournisseurs émettent des colis express rapides et chers.' },
-  { id: 'fragile', name: 'Colis fragiles', cost: 150, requires: { deliveries: 35 }, description: 'Des colis fragiles lents mais à forte valeur.' }
+  { id: 'fragile', name: 'Colis fragiles', cost: 150, requires: { deliveries: 35 }, description: 'Des colis fragiles lents mais à forte valeur.' },
+  { id: 'navigation', name: 'Navigation', cost: 150, points: 15, requires: { deliveries: 10, techs: ['bridges'] }, description: 'Réduit le coût des routes de 10 %.' },
+  { id: 'logistics', name: 'Logistique', cost: 220, points: 25, requires: { deliveries: 20, techs: ['compaction'] }, description: 'Augmente la vitesse des colis de 15 %.' },
+  { id: 'industry', name: 'Industrie', cost: 300, points: 40, requires: { deliveries: 35, techs: ['compaction'] }, description: 'Augmente la valeur des livraisons de 20 %.' },
+  { id: 'automation', name: 'Automatisation', cost: 250, points: 30, requires: { deliveries: 30, techs: ['upgrades'] }, description: 'Réduit l’entretien du réseau de 10 %.' }
 ];
 
 export const OBJECTIVES = [

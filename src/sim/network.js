@@ -117,7 +117,7 @@ export class Network {
       distance: path.length - 1,
       roadCells,
       bridgeCells,
-      cost: roadCells * COSTS.road + bridgeCells * COSTS.bridge
+      cost: Math.round((roadCells * COSTS.road + bridgeCells * COSTS.bridge) * this.progress.routeDiscount())
     };
   }
   buildRoute(from, to) {
@@ -266,7 +266,7 @@ export class Network {
     for (const building of this.world.buildings.values()) {
       if (building.kind === 'depot') discount = Math.max(discount, depotDiscount(building.level || 1));
     }
-    stats.maintenance *= 1 - discount;
+    stats.maintenance *= (1 - discount) * this.progress.maintenanceMultiplier();
     this.cachedVersion = this.world.version;
     this.cachedStats = stats;
     return stats;
