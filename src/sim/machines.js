@@ -8,8 +8,10 @@ export class Machines {
     this.parcels = parcels;
     this.progress = progress;
     this.randomEvents = randomEvents;
+    this.time = 0;
   }
   update(dt) {
+    this.time += dt;
     this.updateProviders(dt);
     this.updateCompactors(dt);
   }
@@ -18,6 +20,11 @@ export class Machines {
     for (const provider of this.world.providers.values()) {
       provider.cooldown -= dt * scale;
       provider.launchCooldown = Math.max(0, provider.launchCooldown - dt);
+      const head = provider.buffer[0];
+      if (head && head.state === 'routing' && this.time - (head.routeStarted || 0) > 5) {
+        head.state = 'buffered';
+        provider.launchCooldown = 0;
+      }
       if (provider.cooldown <= 0) {
         provider.cooldown = PROVIDER_INTERVAL;
         this.trySpawn(provider);
@@ -29,7 +36,7 @@ export class Machines {
   }
   trySpawn(provider) {
     if (provider.buffer.length >= PROVIDER_BUFFER) return;
-    const candidates = [...this.world.receivers.values()].filter((receiver) => receiver.delivered < receiver.capacity);
+    const candidates = [...this.world.receivers.values()];
     if (candidates.length === 0) return;
     const destination = candidates[this.rng.int(candidates.length)];
     let type = 'standard';
@@ -49,6 +56,12 @@ export class Machines {
     for (const compactor of this.world.compactors.values()) {
       compactor.cooldown = Math.max(0, compactor.cooldown - dt);
       for (const parcel of compactor.queue) parcel.wait += dt;
+      if (compactor.processing && this.time - (compactor.processingSince || 0) > 10) {
+        if (compactor.pending) compactor.queue.push(...compactor.pending);
+        compactor.pending = null;
+        compactor.processing = false;
+        compactor.cooldown = 2;
+      }
       if (compactor.processing || compactor.cooldown > 0 || compactor.queue.length === 0) continue;
       const groups = new Map();
       for (const parcel of compactor.queue) {
@@ -65,9 +78,12 @@ export class Machines {
       if (!best) continue;
       const chosen = best.slice(0, COMPACTOR.capacity);
       compactor.processing = true;
+      compactor.processingSince = this.time;
+      compactor.pending = chosen;
       compactor.cooldown = COMPACTOR.cooldown;
       this.parcels.compact(compactor, chosen).finally(() => {
         compactor.processing = false;
+        compactor.pending = null;
       });
     }
   }

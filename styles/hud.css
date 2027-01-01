@@ -3,11 +3,12 @@
   align-items: center;
   gap: 16px;
   padding: 8px 16px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background: #fffde7;
+  border-bottom: 2px solid #444444;
 }
 
 .brand {
+  font-family: "Segoe UI", system-ui, sans-serif;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
@@ -20,7 +21,7 @@
 .stat .label {
   font-size: 10px;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: #777777;
 }
 
 .stat span:last-child {
@@ -29,7 +30,7 @@
 }
 
 .stat .negative {
-  color: #dc2626;
+  color: #c62828;
 }
 
 .stat.objective {
@@ -50,10 +51,17 @@
   gap: 4px;
 }
 
+#speed-controls button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+}
+
 #speed-controls button.active {
-  background: #1f2937;
-  color: #ffffff;
-  border-color: #1f2937;
+  background: #e1f5fe;
+  color: #222222;
+  border-color: #29b6f6;
 }
 
 .grid-toggle {
@@ -61,7 +69,7 @@
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  color: #4b5563;
+  color: #444444;
 }
 
 #notifications {
@@ -76,10 +84,11 @@
 }
 
 .notification {
-  background: #1f2937;
-  color: #f9fafb;
+  background: #fffde7;
+  color: #c62828;
+  border: 2px solid #c62828;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: 13px;
-  opacity: 0.92;
+  opacity: 0.95;
 }

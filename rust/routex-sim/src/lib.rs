@@ -74,7 +74,7 @@ pub extern "C" fn routex_find_path(
         if passable.is_null() || out.is_null() {
             return -1;
         }
-        if passable.add(start as usize).read() == 0 || passable.add(goal as usize).read() == 0 {
+        if passable.add(goal as usize).read() == 0 {
             return -1;
         }
     }

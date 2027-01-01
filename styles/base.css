@@ -11,14 +11,15 @@ body {
 
 body {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  color: #1f2937;
-  background: #f8fafc;
+  color: #222222;
+  background: #ffffcc;
 }
 
 #app {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  background: #ffffcc;
 }
 
 #main {
@@ -31,7 +32,7 @@ body {
   position: relative;
   flex: 1;
   min-width: 0;
-  background: #ffffff;
+  background: #ffffcc;
 }
 
 #game-canvas {
@@ -44,15 +45,15 @@ body {
 button {
   font: inherit;
   cursor: pointer;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  color: #1f2937;
-  border-radius: 6px;
+  border: 2px solid #444444;
+  background: #fffde7;
+  color: #222222;
+  border-radius: 10px;
   padding: 6px 10px;
 }
 
 button:hover {
-  background: #f3f4f6;
+  background: #fff9c4;
 }
 
 button:disabled {
@@ -61,9 +62,10 @@ button:disabled {
 }
 
 h2 {
+  font-family: "Segoe UI", system-ui, sans-serif;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #6b7280;
+  color: #555555;
   margin-bottom: 8px;
 }

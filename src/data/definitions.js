@@ -34,7 +34,8 @@ export const PARCEL_TYPES = {
 
 export const PROVIDER_INTERVAL = 6;
 export const PROVIDER_BUFFER = 4;
-export const RECEIVER_BASE_CAPACITY = 12;
+export const RECEIVER_BASE_RATE = 1;
+export const RECEIVER_RATE_PER_LEVEL = 1;
 export const RECEIVER_MAX_LEVEL = 5;
 export const COMPACTOR = { capacity: 3, cooldown: 2, waitLimit: 5 };
 export const PARCEL_SPEED = 2.2;
@@ -43,13 +44,13 @@ export function upgradeCost(level) {
   return 80 + level * 60;
 }
 
-export function capacityForLevel(level) {
-  return RECEIVER_BASE_CAPACITY + (level - 1) * 8;
+export function rateForLevel(level) {
+  return RECEIVER_BASE_RATE + (level - 1) * RECEIVER_RATE_PER_LEVEL;
 }
 
 export const TECHS = [
   { id: 'bridges', name: 'Ponts', cost: 100, requires: { deliveries: 0 }, description: 'Construire des ponts sur les rivières.' },
-  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer la capacité des récepteurs.' },
+  { id: 'upgrades', name: 'Rénovation', cost: 120, requires: { deliveries: 5 }, description: 'Améliorer le débit des récepteurs.' },
   { id: 'compaction', name: 'Compactage', cost: 180, requires: { deliveries: 10 }, description: 'Regrouper les colis dans des machines de compactage.' },
   { id: 'express', name: 'Colis express', cost: 150, requires: { deliveries: 20 }, description: 'Les fournisseurs émettent des colis express rapides et chers.' },
   { id: 'fragile', name: 'Colis fragiles', cost: 150, requires: { deliveries: 35 }, description: 'Des colis fragiles lents mais à forte valeur.' }
@@ -66,8 +67,7 @@ export const OBJECTIVES = [
 
 export const TOOLS = [
   { id: 'select', name: 'Sélection', cost: 0, tech: null },
-  { id: 'road', name: 'Route', cost: COSTS.road, tech: null },
-  { id: 'bridge', name: 'Pont', cost: COSTS.bridge, tech: 'bridges' },
+  { id: 'route', name: 'Route', cost: 0, costLabel: 'selon distance', tech: null },
   { id: 'provider', name: 'Fournisseur', cost: COSTS.provider, tech: null },
   { id: 'receiver', name: 'Récepteur', cost: COSTS.receiver, tech: null },
   { id: 'compactor', name: 'Compacteur', cost: COSTS.compactor, tech: 'compaction' },

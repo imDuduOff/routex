@@ -19,9 +19,9 @@ export class Renderer {
   }
   draw(world, parcels, camera, ui) {
     const ctx = this.ctx;
-    this.px = 1 / (camera.zoom * this.dpr);
+    this.px = 1 / camera.zoom;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#ffffcc';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     const z = camera.zoom * this.dpr;
     ctx.setTransform(z, 0, 0, z, -camera.x * z, -camera.y * z);
@@ -31,11 +31,22 @@ export class Renderer {
       x2: camera.x + this.width / camera.zoom,
       y2: camera.y + this.height / camera.zoom
     };
-    this.drawRivers(world, view);
     if (this.showGrid) this.drawGrid(world, view);
-    this.drawStructures(world, view);
+    this.drawRivers(world, view);
+    this.drawStructures(world, view, ui);
     this.drawParcels(parcels);
     this.drawUI(world, ui);
+  }
+  line(x1, y1, x2, y2, color, width) {
+    const ctx = this.ctx;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
   }
   viewBounds(world, view) {
     return {
@@ -45,37 +56,9 @@ export class Renderer {
       y2: Math.min(world.grid.h - 1, Math.ceil(view.y2))
     };
   }
-  drawRivers(world, view) {
-    const ctx = this.ctx;
-    const grid = world.grid;
-    const bounds = this.viewBounds(world, view);
-    ctx.fillStyle = '#eff6ff';
-    ctx.strokeStyle = '#93c5fd';
-    ctx.lineWidth = 0.14;
-    ctx.lineCap = 'round';
-    for (let y = bounds.y1; y <= bounds.y2; y++) {
-      for (let x = bounds.x1; x <= bounds.x2; x++) {
-        if (!grid.isRiver(x, y)) continue;
-        ctx.fillRect(x, y, 1, 1);
-        const cx = x + 0.5;
-        const cy = y + 0.5;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        let connected = false;
-        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-          if (grid.isRiver(x + dx, y + dy)) {
-            ctx.lineTo(cx + dx * 0.5, cy + dy * 0.5);
-            connected = true;
-          }
-        }
-        if (!connected) ctx.lineTo(cx + 0.01, cy);
-        ctx.stroke();
-      }
-    }
-  }
   drawGrid(world, view) {
     const ctx = this.ctx;
-    ctx.strokeStyle = '#e5e7eb';
+    ctx.strokeStyle = '#d8d8c8';
     ctx.lineWidth = this.px;
     ctx.beginPath();
     for (let x = Math.max(0, Math.floor(view.x1)); x <= Math.min(world.grid.w, Math.ceil(view.x2)); x++) {
@@ -88,7 +71,34 @@ export class Renderer {
     }
     ctx.stroke();
   }
-  drawStructures(world, view) {
+  drawRivers(world, view) {
+    const ctx = this.ctx;
+    const grid = world.grid;
+    const bounds = this.viewBounds(world, view);
+    const width = 7 * this.px;
+    for (let y = bounds.y1; y <= bounds.y2; y++) {
+      for (let x = bounds.x1; x <= bounds.x2; x++) {
+        if (!grid.isRiver(x, y)) continue;
+        const cx = x + 0.5;
+        const cy = y + 0.5;
+        let connected = false;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (grid.isRiver(x + dx, y + dy)) connected = true;
+        }
+        if (!connected) {
+          ctx.fillStyle = '#29b6f6';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4 * this.px, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (const [dx, dy] of [[1, 0], [0, 1]]) {
+          if (!grid.isRiver(x + dx, y + dy)) continue;
+          this.line(cx, cy, cx + dx * 0.5, cy + dy * 0.5, '#29b6f6', width);
+        }
+      }
+    }
+  }
+  drawStructures(world, view, ui) {
     const ctx = this.ctx;
     const grid = world.grid;
     const bounds = this.viewBounds(world, view);
@@ -96,39 +106,77 @@ export class Renderer {
       for (let x = bounds.x1; x <= bounds.x2; x++) {
         const index = grid.idx(x, y);
         const code = grid.structure[index];
-        if (code === STRUCT.ROAD) {
-          ctx.fillStyle = '#cbd5e1';
-          ctx.fillRect(x, y, 1, 1);
-        } else if (code === STRUCT.BRIDGE) {
-          ctx.fillStyle = '#64748b';
-          ctx.fillRect(x, y, 1, 1);
+        if (code === STRUCT.ROAD || code === STRUCT.BRIDGE) {
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (!grid.inside(nx, ny)) continue;
+            if (grid.structure[grid.idx(nx, ny)] === STRUCT.NONE) continue;
+            this.line(x + 0.5, y + 0.5, nx + 0.5, ny + 0.5, '#9e9e9e', 4 * this.px);
+          }
+        }
+        if (code === STRUCT.BRIDGE) {
+          const verticalRiver = grid.isRiver(x, y - 1) || grid.isRiver(x, y + 1);
+          if (verticalRiver) this.line(x + 0.18, y + 0.5, x + 0.82, y + 0.5, '#a0522d', 6 * this.px);
+          else this.line(x + 0.5, y + 0.18, x + 0.5, y + 0.82, '#a0522d', 6 * this.px);
         }
         if (grid.closed.has(index)) {
-          ctx.fillStyle = 'rgba(248, 113, 113, 0.4)';
-          ctx.fillRect(x, y, 1, 1);
+          this.line(x + 0.2, y + 0.2, x + 0.8, y + 0.8, '#e53935', 2 * this.px);
+          this.line(x + 0.8, y + 0.2, x + 0.2, y + 0.8, '#e53935', 2 * this.px);
         }
       }
     }
+    const providerSize = 20 * this.px;
     for (const provider of world.providers.values()) {
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(provider.x + 0.2, provider.y + 0.2, 0.6, 0.6);
+      const selected = ui.selection && ui.selection.type === 'entity' && ui.selection.entity.id === provider.id;
+      const cx = provider.x + 0.5;
+      const cy = provider.y + 0.5;
+      ctx.fillStyle = '#ffffcc';
+      ctx.fillRect(cx - providerSize / 2, cy - providerSize / 2, providerSize, providerSize);
+      ctx.strokeStyle = selected ? '#29b6f6' : '#222222';
+      ctx.lineWidth = 2 * this.px;
+      ctx.strokeRect(cx - providerSize / 2, cy - providerSize / 2, providerSize, providerSize);
     }
+    const receiverSize = 22 * this.px;
     for (const receiver of world.receivers.values()) {
-      ctx.fillStyle = receiver.delivered >= receiver.capacity ? '#94a3b8' : '#0e7490';
+      const selected = ui.selection && ui.selection.type === 'entity' && ui.selection.entity.id === receiver.id;
+      const cx = receiver.x + 0.5;
+      const cy = receiver.y + 0.5;
+      const top = cy - receiverSize / 2;
+      const bottom = cy + receiverSize / 2;
+      const left = cx - receiverSize / 2;
+      const right = cx + receiverSize / 2;
+      ctx.fillStyle = '#ffffcc';
       ctx.beginPath();
-      ctx.moveTo(receiver.x + 0.5, receiver.y + 0.15);
-      ctx.lineTo(receiver.x + 0.85, receiver.y + 0.8);
-      ctx.lineTo(receiver.x + 0.15, receiver.y + 0.8);
+      ctx.moveTo(cx, top);
+      ctx.lineTo(right, bottom);
+      ctx.lineTo(left, bottom);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = selected ? '#29b6f6' : '#222222';
+      ctx.lineWidth = 2 * this.px;
+      ctx.stroke();
+      const count = Math.min(receiver.queue.length, 6);
+      for (let index = 0; index < count; index++) {
+        const parcel = receiver.queue[index];
+        const type = PARCEL_TYPES[parcel.type];
+        ctx.fillStyle = parcel.compacted ? '#475569' : type ? type.color : '#475569';
+        const dot = 3 * this.px;
+        const startX = cx - ((count - 1) * 6 * this.px) / 2;
+        ctx.fillRect(startX + index * 6 * this.px, top - 8 * this.px, dot, dot);
+      }
     }
+    const compactorSize = 18 * this.px;
     for (const compactor of world.compactors.values()) {
-      ctx.strokeStyle = '#6d28d9';
-      ctx.lineWidth = 0.06;
-      ctx.strokeRect(compactor.x + 0.2, compactor.y + 0.2, 0.6, 0.6);
+      const cx = compactor.x + 0.5;
+      const cy = compactor.y + 0.5;
+      ctx.strokeStyle = '#555555';
+      ctx.lineWidth = 2 * this.px;
+      ctx.strokeRect(cx - compactorSize / 2, cy - compactorSize / 2, compactorSize, compactorSize);
       if (compactor.queue.length > 0) {
-        ctx.fillStyle = '#6d28d9';
-        ctx.fillRect(compactor.x + 0.42, compactor.y + 0.42, 0.16, 0.16);
+        ctx.fillStyle = '#555555';
+        const dot = 6 * this.px;
+        ctx.fillRect(cx - dot / 2, cy - dot / 2, dot, dot);
       }
     }
   }
@@ -140,12 +188,13 @@ export class Renderer {
       const cy = parcel.y + 0.5;
       if (parcel.compacted) {
         ctx.fillStyle = '#475569';
-        ctx.fillRect(cx - 0.16, cy - 0.16, 0.32, 0.32);
+        const size = 8 * this.px;
+        ctx.fillRect(cx - size / 2, cy - size / 2, size, size);
       } else {
         const type = PARCEL_TYPES[parcel.type];
         ctx.fillStyle = type ? type.color : '#475569';
         ctx.beginPath();
-        ctx.arc(cx, cy, 0.14, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 4 * this.px, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -153,16 +202,22 @@ export class Renderer {
   drawUI(world, ui) {
     const ctx = this.ctx;
     if (ui.hover && ui.tool !== 'select' && world.grid.inside(ui.hover.x, ui.hover.y)) {
-      ctx.strokeStyle = '#38bdf8';
+      const size = 26 * this.px;
+      const cx = ui.hover.x + 0.5;
+      const cy = ui.hover.y + 0.5;
+      ctx.strokeStyle = '#81d4fa';
       ctx.lineWidth = 2 * this.px;
-      ctx.strokeRect(ui.hover.x + 0.05, ui.hover.y + 0.05, 0.9, 0.9);
+      ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
     }
     const selection = ui.selection;
     if (selection) {
       const cell = selection.type === 'entity' ? selection.entity : selection;
-      ctx.strokeStyle = '#f59e0b';
+      const size = 30 * this.px;
+      const cx = cell.x + 0.5;
+      const cy = cell.y + 0.5;
+      ctx.strokeStyle = '#29b6f6';
       ctx.lineWidth = 2 * this.px;
-      ctx.strokeRect(cell.x + 0.05, cell.y + 0.05, 0.9, 0.9);
+      ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
     }
   }
 }

@@ -4,9 +4,9 @@ Jeu de gestion et de construction de réseaux logistiques en 2D, entièrement fr
 
 ## Principe
 
-Les fournisseurs (carrés) génèrent des colis qui doivent rejoindre les récepteurs (triangles). Le joueur trace des routes sur la grille pour relier les points. Les rivières (lignes bleues) bloquent le passage : il faut construire des ponts pour les franchir. Chaque colis se déplace individuellement en temps réel le long des routes.
+Les fournisseurs (carrés) génèrent des colis qui doivent rejoindre les récepteurs (triangles). Avec l’outil Route, le joueur clique sur un fournisseur puis sur un récepteur : le jeu calcule automatiquement l’itinéraire et son prix selon la distance. Les rivières (lignes bleues) bloquent le passage : sans la technologie Ponts, le chemin contourne les rivières et coûte donc plus cher en distance ; avec la technologie, les ponts sont construits automatiquement sur le chemin le plus court. Chaque colis se déplace individuellement en temps réel le long des routes.
 
-- Les récepteurs ont une capacité maximale : quand elle est atteinte, ils ne peuvent plus recevoir de colis. Améliorez-les, construisez-en de nouveaux ou compactez les colis.
+- Les récepteurs traitent les colis à un débit maximal en colis par seconde. Les colis excédentaires attendent dans une file d'attente ; améliorez les récepteurs ou construisez-en de nouveaux pour augmenter le débit.
 - Les compacteurs regroupent jusqu'à 3 colis de même destination en un seul colis compacté, plus rentable à la livraison, tout en conservant le détail des colis d'origine pour les statistiques.
 - L'économie repose sur l'argent : coûts de construction, entretien continu des infrastructures, revenus des livraisons (valorisés selon la distance) et récompenses d'objectifs.
 - Des technologies se débloquent avec les livraisons : ponts, rénovation des récepteurs, compactage, colis express, colis fragiles.
@@ -25,7 +25,8 @@ puis ouvrez http://localhost:8000 dans un navigateur.
 ## Contrôles
 
 - Clic gauche : sélectionner un élément ou construire avec l'outil actif.
-- Glisser avec un outil Route, Pont ou Destruction : agir sur plusieurs cases.
+- Outil Route : cliquer sur un fournisseur puis sur un récepteur pour construire automatiquement la liaison et payer son prix selon la distance.
+- Glisser avec l'outil Destruction : supprimer plusieurs cases.
 - Glisser avec le bouton droit ou molette : déplacer la caméra.
 - Molette : zoom.
 - Échap : revenir à l'outil Sélection.

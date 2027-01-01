@@ -2,7 +2,7 @@ export function findPathJS(w, h, passable, sx, sy, tx, ty) {
   if (sx < 0 || sy < 0 || tx < 0 || ty < 0 || sx >= w || sy >= h || tx >= w || ty >= h) return null;
   const start = sy * w + sx;
   const goal = ty * w + tx;
-  if (passable[start] !== 1 || passable[goal] !== 1) return null;
+  if (passable[goal] !== 1) return null;
   if (start === goal) return [start];
   const total = w * h;
   const g = new Float64Array(total).fill(Infinity);
